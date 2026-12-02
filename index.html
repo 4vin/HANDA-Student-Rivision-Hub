@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>Handa Student Revision Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  
+</head>
+<body class="flex flex-col min-h-screen antialiased selection:bg-amber-200">
+
+  <!-- ==================== 1. LANDING SCREEN ==================== -->
+  <section id="landing-screen" class="flex-1 flex flex-col items-center justify-center gap-5 p-6 sm:p-10">
+    <div class="bg-white/95 backdrop-blur-md rounded-[2.25rem] border-4 border-amber-300 shadow-toy-lg max-w-2xl w-full p-8 sm:p-12 text-center animate-pop">
+      <div class="w-28 h-28 mx-auto mb-6 rounded-3xl bg-gradient-to-b from-amber-100 to-orange-100 flex items-center justify-center shadow-md border-4 border-amber-300 animate-float">
+        <svg viewBox="0 0 140 140" class="w-24 h-24 overflow-visible" role="img" aria-label="KIRI, the smiling H"><g class="kiri-head-idle"><path d="M23 28 Q23 15 36 15 H45 Q58 15 58 28 V51 H82 V28 Q82 15 95 15 H104 Q117 15 117 28 V112 Q117 125 104 125 H95 Q82 125 82 112 V94 H58 V112 Q58 125 45 125 H36 Q23 125 23 112 Z" fill="#38BDF8" stroke="#075985" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M30 27 V45 M110 27 V45" stroke="#BAE6FD" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<ellipse cx="41" cy="43" rx="8" ry="9" fill="white"/><circle cx="42" cy="44" r="5" fill="#1E293B"/><circle cx="43" cy="41" r="2" fill="white"/>
+<ellipse cx="99" cy="43" rx="8" ry="9" fill="white"/><circle cx="100" cy="44" r="5" fill="#1E293B"/><circle cx="101" cy="41" r="2" fill="white"/>
+<circle cx="38" cy="56" r="4.5" fill="#FB7185" opacity=".75"/><circle cx="102" cy="56" r="4.5" fill="#FB7185" opacity=".75"/>
+<path d="M57 65 Q70 71 83 65 Q82 84 70 86 Q58 84 57 65Z" fill="#78350F" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/><path d="M62 79 Q70 73 78 79 Q74 84 70 84 Q66 84 62 79Z" fill="#FB7185"/></g></svg>
+      </div>
+
+      <h1 class="handa-handwritten font-bold text-3xl sm:text-5xl text-blue-700 tracking-tight mb-7">Student Revision Hub<svg class="hub-pencil" viewBox="0 0 48 18" role="img" aria-label="pencil"><path d="M1 9 L10 3 L10 15 Z" fill="#e7b883"/><path d="M1 9 L5 7 L5 11 Z" fill="#334155"/><path d="M10 3 H35 V15 H10 Z" fill="#fbbf24"/><path d="M10 6 H35" stroke="#f59e0b" stroke-width="1"/><path d="M35 3 H39 V15 H35 Z" fill="#94a3b8"/><path d="M39 3 H43 Q47 3 47 7 V11 Q47 15 43 15 H39 Z" fill="#fb7185"/></svg></h1>
+
+      <div class="bg-gradient-to-br from-amber-100 to-amber-200/80 border-2 border-amber-400 rounded-2xl p-6 sm:p-7 mb-9">
+        <p class="font-title font-bold text-xs uppercase tracking-widest text-amber-800 mb-1.5">Dedicated to the Teachers &amp; Students of</p>
+        <p class="font-title font-bold text-2xl sm:text-3xl text-amber-950">Handa Academy</p>
+        <p class="font-title font-bold text-sm sm:text-base text-slate-800 mt-2">
+          Created by <span class="text-blue-700 underline decoration-amber-400 decoration-2 underline-offset-4">Avin Shaju</span>, Curtin University
+        </p>
+      </div>
+
+      <button type="button" onclick="startLab()" class="btn-toy min-h-[56px] w-full sm:w-auto bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 border-2 border-emerald-700 text-white font-title font-bold text-xl sm:text-2xl px-12 py-4 rounded-2xl inline-flex items-center justify-center gap-3">
+        <span>Start Revising</span>
+        <span>→</span>
+      </button>
+    </div>
+    <button type="button" id="open-creator-letter" class="letter-button" onclick="openHubInfo('letter')" aria-haspopup="dialog">💌 <span class="en-original">Click me</span><span class="km-translation" lang="km">ចុចទីនេះ</span></button>
+  </section>
+
+  <!-- ==================== 2. MAIN CLASSROOM WORKSPACE ==================== -->
+  <div id="lab-workspace" class="hidden flex-1 flex flex-col w-full max-w-[1280px] mx-auto px-5 sm:px-8 py-6">
+
+    <!-- UNIFORM HEADER & MODULE/LEVEL CONTROLS -->
+    <header class="no-print bg-white rounded-3xl border-2 border-slate-200 shadow-sm px-6 py-5 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <button type="button" onclick="goHome()" class="flex items-center gap-3.5 text-left group cursor-pointer">
+          <span class="handa-handwritten font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">Student Revision Hub<svg class="hub-pencil" viewBox="0 0 48 18" role="img" aria-label="pencil"><path d="M1 9 L10 3 L10 15 Z" fill="#e7b883"/><path d="M1 9 L5 7 L5 11 Z" fill="#334155"/><path d="M10 3 H35 V15 H10 Z" fill="#fbbf24"/><path d="M10 6 H35" stroke="#f59e0b" stroke-width="1"/><path d="M35 3 H39 V15 H35 Z" fill="#94a3b8"/><path d="M39 3 H43 Q47 3 47 7 V11 Q47 15 43 15 H39 Z" fill="#fb7185"/></svg></span>
+        </button>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="language-control" role="group" aria-label="Language"><button type="button" id="language-en" onclick="setHubLanguage(0)" aria-pressed="true">English</button><button type="button" id="language-km" onclick="setHubLanguage(1)" aria-pressed="false">Khmer</button><button type="button" id="language-both" aria-label="English and Khmer" title="English and Khmer" onclick="setHubLanguage(2)" aria-pressed="false">E &amp; K</button></div>
+          <button type="button" onclick="toggleSound()" class="btn-toy min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-title font-bold text-sm flex items-center gap-2" title="Toggle Sound Effects">
+            <span id="sound-toggle-icon" class="text-base">🔊</span>
+            <span id="sound-toggle-label" class="hidden sm:inline">Sounds On</span>
+          </button>
+          <button type="button" id="open-hub-guide" class="hub-guide-button" onclick="openHubInfo('guide')" aria-label="How to use this website" title="How to use this website" aria-haspopup="dialog"><span class="en-original">Guide</span><span class="km-translation" lang="km">ការណែនាំ</span></button>
+        </div>
+      </div>
+
+      <!-- UNIFORM MODULE & LEVEL TABS -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-slate-100">
+        <div id="hdr-level-wrap" class="grid grid-cols-4 sm:flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl w-full sm:w-auto">
+          <div class="module-menu-wrap" id="module-menu-wrap">
+            <button type="button" class="module-menu-button" id="module-menu-button" aria-expanded="false" aria-controls="module-menu-panel" onclick="toggleModuleMenu()">☰ Menu</button>
+            <div class="module-menu-panel" id="module-menu-panel" hidden role="dialog" aria-modal="true" aria-labelledby="module-modal-title" onclick="if(event.target===this)closeModuleMenu()">
+              <div class="module-modal-card">
+                <div class="module-modal-head"><div><p class="module-modal-eyebrow">STUDENT REVISION HUB</p><h2 id="module-modal-title" tabindex="-1">Choose a module</h2><p class="module-modal-sub">Choose a subject to revise.</p></div><button type="button" class="module-modal-close" onclick="closeModuleMenu()" aria-label="Close menu">×</button></div>
+                <button type="button" class="module-menu-home" onclick="returnToLanding()">⌂ &nbsp; Back to home</button>
+                <div class="module-menu-list" aria-label="Modules"><div class="subject-group-label"><span class="en-original">Core subjects</span><span class="km-translation" lang="km">មុខវិជ្ជាស្នូល</span></div>
+                  <button type="button" class="module-menu-item" data-section="english" onclick="chooseMenuModule('english')"><span class="module-menu-icon">📖</span><span><strong>English</strong><small>Words, sentences and grammar</small></span><span class="module-arrow">→</span></button>
+                  <button type="button" class="module-menu-item" data-section="maths" onclick="chooseMenuModule('maths')"><span class="module-menu-icon">🔢</span><span><strong>Mathematics</strong><small>Numbers and calculation</small></span><span class="module-arrow">→</span></button>
+                  <div id="custom-core-subjects" class="custom-subject-list"></div><div class="subject-group-label"><span class="en-original">Electives</span><span class="km-translation" lang="km">មុខវិជ្ជាជ្រើសរើស</span></div><button type="button" class="module-menu-item" data-section="tech" onclick="chooseMenuModule('tech')"><span class="module-menu-icon">💻</span><span><strong>Digital Tech</strong><small>Explore computers and online safety</small></span><span class="module-arrow">→</span></button>
+                  <button type="button" class="module-menu-item" data-section="hygiene" onclick="chooseMenuModule('hygiene')"><span class="module-menu-icon">🩺</span><span><strong>Health Promotion</strong><small>Practise healthy everyday habits</small></span><span class="module-arrow">→</span></button>
+                  <div id="custom-elective-subjects" class="custom-subject-list"></div>
+                </div>
+                <button type="button" class="create-subject-open" onclick="openSubjectCreator()">＋ <span class="en-original">Create a new module</span><span class="km-translation" lang="km">បង្កើតមេរៀនថ្មី</span></button>
+                <form id="subject-creator" class="subject-creator" hidden novalidate onsubmit="createSubject(event)">
+                  <h3 id="subject-form-title"><span class="en-original">Create a new module</span><span class="km-translation" lang="km">បង្កើតមេរៀនថ្មី</span></h3>
+                  <label><span class="en-original">Module name in English</span><span class="km-translation" lang="km">ឈ្មោះមេរៀនជាភាសាអង់គ្លេស</span><input id="subject-name-en"></label>
+                  <label><span class="en-original">Module name in Khmer (optional)</span><span class="km-translation" lang="km">ឈ្មោះមេរៀនជាភាសាខ្មែរ (អាចមិនបំពេញ)</span><input id="subject-name-kh"></label>
+                  <label><span class="en-original">Choose an icon</span><span class="km-translation" lang="km">ជ្រើសរើសរូបតំណាង</span><select id="subject-icon"><option value="📘">📘</option><option value="🎨">🎨</option><option value="🌿">🌿</option><option value="🌍">🌍</option><option value="🔬">🔬</option><option value="🎵">🎵</option><option value="⚽">⚽</option><option value="🧩">🧩</option></select></label>
+                  <label><span class="en-original">Add to</span><span class="km-translation" lang="km">បន្ថែមទៅ</span><select id="subject-category"><option value="core">Core subjects</option><option value="elective" selected>Electives</option></select></label>
+                  <label class="subject-level-choice"><input type="checkbox" id="subject-levels"><span class="en-original">Use three levels</span><span class="km-translation" lang="km">ប្រើបីកម្រិត</span></label>
+                  <p class="teach-muted"><span class="en-original">With three levels, choose a level after creating the module to add and edit its own lessons.</span><span class="km-translation" lang="km">បើប្រើបីកម្រិត សូមជ្រើសរើសកម្រិតបន្ទាប់ពីបង្កើតមុខវិជ្ជា ដើម្បីបន្ថែម និងកែប្រែមេរៀនសម្រាប់កម្រិតនីមួយៗ។</span></p>
+                  <p id="subject-error" role="alert" class="teach-feedback teach-error"></p>
+                  <div class="teach-actions"><button type="button" id="subject-save-button" onclick="createSubject(event)" class="teach-btn teach-primary"><span class="en-original">Create module</span><span class="km-translation" lang="km">បង្កើតមេរៀន</span></button><button type="button" class="teach-btn" onclick="closeSubjectCreator()"><span class="en-original">Cancel</span><span class="km-translation" lang="km">បោះបង់</span></button></div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="selectLevel(1, true)" id="hdr-lvl-1" class="min-h-[46px] px-4 py-2.5 rounded-xl font-title font-bold text-xs sm:text-sm transition-colors bg-emerald-600 text-white text-center cursor-pointer">🌱 Level 1</button>
+          <button type="button" onclick="selectLevel(2, true)" id="hdr-lvl-2" class="min-h-[46px] px-4 py-2.5 rounded-xl font-title font-bold text-xs sm:text-sm transition-colors text-slate-700 hover:bg-white text-center cursor-pointer">🚀 Level 2</button>
+          <button type="button" onclick="selectLevel(3, true)" id="hdr-lvl-3" class="min-h-[46px] px-4 py-2.5 rounded-xl font-title font-bold text-xs sm:text-sm transition-colors text-slate-700 hover:bg-white text-center cursor-pointer">⚡ Level 3</button>
+        </div>
+        
+        <button type="button" id="open-wheel" onclick="openWheel()" class="class-wheel-open">🎡 Spin the Wheel</button>
+      </div>
+    </header>
+
+    <!-- KIRI COACH BANNER -->
+    <section id="kiri-banner" class="no-print bg-white rounded-2xl border-2 border-emerald-300 shadow-xs px-6 py-4 mb-6 flex items-center gap-4">
+      <div id="kiri-float-wrap" class="relative shrink-0">
+        <div id="kiri-avatar-box" role="button" tabindex="0" aria-label="Talk to H" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();kiriEncourage()}" onclick="kiriEncourage()" class="cursor-pointer w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-center overflow-visible" title="Tap KIRI for encouragement!">
+          <svg viewBox="0 0 140 140" class="w-14 h-14 overflow-visible" role="img" aria-label="KIRI, the smiling H"><g class="kiri-head-idle"><path d="M23 28 Q23 15 36 15 H45 Q58 15 58 28 V51 H82 V28 Q82 15 95 15 H104 Q117 15 117 28 V112 Q117 125 104 125 H95 Q82 125 82 112 V94 H58 V112 Q58 125 45 125 H36 Q23 125 23 112 Z" fill="#38BDF8" stroke="#075985" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M30 27 V45 M110 27 V45" stroke="#BAE6FD" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<g id="kiri-eyes-normal"><ellipse cx="41" cy="43" rx="8" ry="9" fill="white"/><circle cx="42" cy="44" r="5" fill="#1E293B"/><circle cx="43" cy="41" r="2" fill="white"/><ellipse cx="99" cy="43" rx="8" ry="9" fill="white"/><circle cx="100" cy="44" r="5" fill="#1E293B"/><circle cx="101" cy="41" r="2" fill="white"/></g>
+<g id="kiri-eyes-happy" class="hidden"><path d="M35 44 Q41 37 47 44 M93 44 Q99 37 105 44" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/></g>
+<circle cx="38" cy="56" r="4.5" fill="#FB7185" opacity=".75"/><circle cx="102" cy="56" r="4.5" fill="#FB7185" opacity=".75"/>
+<g id="kiri-mouth-smile"><path d="M57 65 Q70 71 83 65 Q82 84 70 86 Q58 84 57 65Z" fill="#78350F" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/><path d="M62 79 Q70 73 78 79 Q74 84 70 84 Q66 84 62 79Z" fill="#FB7185"/></g>
+<ellipse id="kiri-mouth-cheer" cx="70" cy="75" rx="11" ry="9" fill="#78350F" stroke="#78350F" stroke-width="2" class="hidden"/>
+<circle id="kiri-mouth-oops" cx="70" cy="75" r="5" fill="#78350F" class="hidden"/></g><g id="kiri-sparkles" class="hidden"><text x="5" y="20" font-size="16">✨</text><text x="116" y="20" font-size="16">⭐</text></g></svg>
+        </div>
+        <span id="kiri-reaction-pill" class="hidden absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-title font-bold shadow border"></span>
+        <span id="kiri-float-speech" role="status" hidden></span>
+      </div>
+
+      <div class="flex-1 min-w-0">
+        <p id="kiri-text-en" class="font-bold text-base sm:text-lg text-slate-900 leading-snug"></p>
+        <p id="kiri-text-sub" class="font-bold text-xs sm:text-sm text-emerald-700 mt-1"></p>
+      </div>
+    </section>
+
+    <!-- DYNAMIC STAGE -->
+    <main id="active-stage" class="flex-1"></main>
+  </div>
+
+<div id="creator-letter" class="hub-info-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="creator-letter-title" onclick="if(event.target===this)closeHubInfo('letter')">
+  <div class="hub-info-card hub-letter-card"><div class="hub-info-head"><div><span class="hub-info-eyebrow">💌 <span class="en-original">A NOTE FROM THE CREATOR</span><span class="km-translation" lang="km">សារពីអ្នកបង្កើត</span></span><h2 id="creator-letter-title" tabindex="-1"><span class="en-original">A letter to Handa Academy</span><span class="km-translation" lang="km">សំបុត្រជូន Handa Academy</span></h2></div><button type="button" class="hub-info-close" onclick="closeHubInfo('letter')" aria-label="Close">×</button></div><div class="hub-letter-body"><section lang="en"><p>Dear teachers and students of Handa Academy,</p><p>I created the Student Revision Hub as a revision tool for students, to help teachers support their learning. It is a place for children to revisit what they have learned in class, practise through activities and quizzes, and build confidence in English and Khmer.</p><p>My time teaching and learning with the children at Handa Academy has meant so much to me. I am grateful for the smiles, curiosity and kindness I experienced, and for the opportunity to be part of your classroom.</p><p>To every student: keep asking questions, believing in yourself and taking one step at a time. I hope that one day you all achieve your dreams, reach great heights and find success in whatever path you choose.</p><p>Thank you for welcoming me and inspiring this project.</p><p>With appreciation,</p><p class="letter-sign">Avin Shaju<br><span class="letter-university">Curtin University<br>Australia</span></p></section><section lang="km" class="letter-khmer"><h3>ភាសាខ្មែរ</h3><p>ជូនចំពោះលោកគ្រូ អ្នកគ្រូ និងសិស្សានុសិស្សនៃ Handa Academy ជាទីគោរព</p><p>ខ្ញុំបានបង្កើត Student Revision Hub ជាឧបករណ៍រំលឹកមេរៀនសម្រាប់សិស្ស ដើម្បីជួយគ្រូក្នុងការគាំទ្រការរៀនរបស់ពួកគេ។ វាជាកន្លែងដែលកុមារអាចរំលឹកអ្វីដែលបានរៀនក្នុងថ្នាក់ អនុវត្តតាមរយៈសកម្មភាព និងសំណួរ ហើយបង្កើនទំនុកចិត្តជាភាសាអង់គ្លេស និងខ្មែរ។</p><p>ពេលវេលាដែលខ្ញុំបានបង្រៀន និងរៀនជាមួយកុមារនៅ Handa Academy មានអត្ថន័យយ៉ាងខ្លាំងសម្រាប់ខ្ញុំ។ ខ្ញុំសូមអរគុណចំពោះស្នាមញញឹម ការចង់ដឹងចង់ឃើញ និងចិត្តល្អដែលខ្ញុំបានទទួល ព្រមទាំងឱកាសដែលបានចូលរួមក្នុងថ្នាក់រៀនរបស់អ្នក។</p><p>ជូនចំពោះសិស្សគ្រប់រូប៖ សូមបន្តសួរសំណួរ ជឿជាក់លើខ្លួនឯង និងបោះជំហានទៅមុខម្តងមួយៗ។ ខ្ញុំសង្ឃឹមថាថ្ងៃណាមួយ អ្នកទាំងអស់គ្នានឹងសម្រេចក្តីស្រមៃ ឈានទៅរកភាពរីកចម្រើន និងជោគជ័យលើផ្លូវដែលអ្នកជ្រើសរើស។</p><p>សូមអរគុណដែលបានស្វាគមន៍ខ្ញុំ និងផ្តល់ការបំផុសគំនិតដល់គម្រោងនេះ។</p><p>ដោយក្តីអរគុណ</p><p class="letter-sign">Avin Shaju<br><span class="letter-university">សាកលវិទ្យាល័យ Curtin<br>អូស្ត្រាលី</span></p></section></div></div></div>
+<div id="hub-guide" class="hub-info-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="hub-guide-title" onclick="if(event.target===this)closeHubInfo('guide')">
+  <div class="hub-info-card"><div class="hub-info-head"><div><span class="hub-info-eyebrow"><span class="en-original">TEACHER GUIDE</span><span class="km-translation" lang="km">ការណែនាំសម្រាប់គ្រូ</span></span><h2 id="hub-guide-title" tabindex="-1"><span class="en-original">How to use the hub</span><span class="km-translation" lang="km">របៀបប្រើមជ្ឈមណ្ឌល</span></h2><p><span class="en-original">A simple guide to get started and make the hub your own.</span><span class="km-translation" lang="km">ការណែនាំសាមញ្ញដើម្បីចាប់ផ្តើម និងកែប្រែមជ្ឈមណ្ឌលតាមតម្រូវការរបស់អ្នក។</span></p></div><button type="button" class="hub-info-close" onclick="closeHubInfo('guide')" aria-label="Close">×</button></div><div class="hub-purpose"><strong><span class="en-original">What is this hub for?</span><span class="km-translation" lang="km">មជ្ឈមណ្ឌលនេះសម្រាប់អ្វី?</span></strong><p><span class="en-original">This hub is a revision tool. Use it at the end of class to revisit what students have already learned. Flashcards, matching, fill in the blank and quizzes help children practise and check their understanding. Teachers can add their own revision modules and topics.</span><span class="km-translation" lang="km">មជ្ឈមណ្ឌលនេះជាឧបករណ៍សម្រាប់រំលឹកមេរៀន។ ប្រើវានៅចុងម៉ោងរៀន ដើម្បីរំលឹកអ្វីដែលសិស្សបានរៀនរួច។ កាត សកម្មភាពផ្គូផ្គង ការបំពេញចន្លោះ និងសំណួរ ជួយកុមារអនុវត្ត និងពិនិត្យការយល់ដឹង។ គ្រូអាចបន្ថែមមុខវិជ្ជា និងប្រធានបទរំលឹកមេរៀនផ្ទាល់ខ្លួន។</span></p></div><ol class="guide-steps"><li><strong><span class="en-original">Create a new module</span><span class="km-translation" lang="km">បង្កើតមេរៀនថ្មី</span></strong><p><span class="en-original">Open Menu and choose Create a new module. Give it a name, choose an icon and optionally use three levels. Once it opens, select Add a lesson to create its topics and activities.</span><span class="km-translation" lang="km">បើក Menu ហើយជ្រើសរើស Create a new module។ ដាក់ឈ្មោះ ជ្រើសរើសរូបតំណាង និងជ្រើសប្រើបីកម្រិតប្រសិនបើចង់បាន។ ពេលវាបើក សូមចុច Add a lesson ដើម្បីបង្កើតប្រធានបទ និងសកម្មភាព។</span></p></li><li><strong><span class="en-original">Start and choose a subject</span><span class="km-translation" lang="km">ចាប់ផ្តើម និងជ្រើសរើសមុខវិជ្ជា</span></strong><p><span class="en-original">Select Start Revising. The menu opens so you can choose English, Mathematics, Digital Tech or Health Promotion. You can open the menu again at any time.</span><span class="km-translation" lang="km">ចុច Start Revising។ ម៉ឺនុយនឹងបើកឱ្យអ្នកជ្រើសរើសភាសាអង់គ្លេស គណិតវិទ្យា បច្ចេកវិទ្យាឌីជីថល ឬការលើកកម្ពស់សុខភាព។ អ្នកអាចបើកម៉ឺនុយម្តងទៀតបានគ្រប់ពេល។</span></p></li><li><strong><span class="en-original">Choose a level and topic</span><span class="km-translation" lang="km">ជ្រើសរើសកម្រិត និងប្រធានបទ</span></strong><p><span class="en-original">English and Mathematics have three levels; choose one and then select a topic. Digital Tech and Health Promotion list their topics without levels.</span><span class="km-translation" lang="km">ភាសាអង់គ្លេស និងគណិតវិទ្យាមានបីកម្រិត។ ជ្រើសរើសកម្រិត រួចជ្រើសរើសប្រធានបទ។ បច្ចេកវិទ្យាឌីជីថល និងការលើកកម្ពស់សុខភាពបង្ហាញប្រធានបទដោយគ្មានកម្រិត។</span></p></li><li><strong><span class="en-original">Revise with the activities</span><span class="km-translation" lang="km">រំលឹកមេរៀនដោយប្រើសកម្មភាព</span></strong><p><span class="en-original">Use the activity buttons inside a topic. Flip flashcards, connect matching pairs, fill in missing answers, and use the quiz to check understanding. Available activities depend on what the lesson contains.</span><span class="km-translation" lang="km">ប្រើប៊ូតុងសកម្មភាពក្នុងប្រធានបទ។ ត្រឡប់កាត ភ្ជាប់គូដែលត្រូវគ្នា បំពេញចម្លើយដែលបាត់ និងប្រើសំណួរដើម្បីពិនិត្យការយល់ដឹង។ សកម្មភាពដែលមានអាស្រ័យលើមាតិកាមេរៀន។</span></p></li><li><strong><span class="en-original">Create or change a lesson</span><span class="km-translation" lang="km">បង្កើត ឬកែប្រែមេរៀន</span></strong><p><span class="en-original">On the topic page select Add a lesson, or open a topic and select Edit lesson. Add a title and complete only the activities you need. Choose a number of items and select Apply number.</span><span class="km-translation" lang="km">នៅទំព័រប្រធានបទ ចុច Add a lesson ឬបើកប្រធានបទ ហើយចុច Edit lesson។ បញ្ចូលចំណងជើង និងបំពេញតែសកម្មភាពដែលត្រូវការ។ ជ្រើសរើសចំនួនធាតុ ហើយចុច Apply number។</span></p></li><li><strong><span class="en-original">Add words, answers and pictures</span><span class="km-translation" lang="km">បន្ថែមពាក្យ ចម្លើយ និងរូបភាព</span></strong><p><span class="en-original">Enter content in English, Khmer or both. To add a picture, use the picture upload field on the item and choose a file from your laptop. Select Save lesson when finished; your topic will appear on the subject page.</span><span class="km-translation" lang="km">បញ្ចូលមាតិកាជាភាសាអង់គ្លេស ខ្មែរ ឬទាំងពីរ។ ដើម្បីបន្ថែមរូបភាព ចុចប្រអប់បញ្ចូលរូបភាពលើធាតុ ហើយជ្រើសរើសឯកសារពីកុំព្យូទ័រ។ ពេលរួចរាល់ ចុច Save lesson។ ប្រធានបទនឹងបង្ហាញនៅទំព័រមុខវិជ្ជា។</span></p></li><li><strong><span class="en-original">Change language and sound</span><span class="km-translation" lang="km">ប្តូរភាសា និងសំឡេង</span></strong><p><span class="en-original">Use English, Khmer or E &amp; K at the top to change the display. Select the sound button to turn effects on or off.</span><span class="km-translation" lang="km">ប្រើ English, Khmer ឬ E &amp; K នៅផ្នែកខាងលើដើម្បីប្តូរការបង្ហាញ។ ចុចប៊ូតុងសំឡេងដើម្បីបើក ឬបិទសំឡេង។</span></p></li><li><strong><span class="en-original">Use the class wheel</span><span class="km-translation" lang="km">ប្រើកង់ជ្រើសរើសសិស្ស</span></strong><p><span class="en-original">Open Spin the Wheel, enter student names and select Add names. Spin to choose a student. Names are cleared when you close the wheel or select New round.</span><span class="km-translation" lang="km">បើក Spin the Wheel បញ្ចូលឈ្មោះសិស្ស ហើយចុច Add names។ បង្វិលកង់ដើម្បីជ្រើសរើសសិស្ស។ ឈ្មោះនឹងត្រូវលុបនៅពេលបិទកង់ ឬចុច New round។</span></p></li><li><strong><span class="en-original">Delete or restore a topic</span><span class="km-translation" lang="km">លុប ឬស្ដារប្រធានបទ</span></strong><p><span class="en-original">Use Delete on a topic card. Restore deleted topics is available while you remain in the current subject and level; it disappears when you leave.</span><span class="km-translation" lang="km">ចុច Delete លើកាតប្រធានបទ។ អ្នកអាចស្ដារប្រធានបទដែលបានលុប ខណៈពេលនៅក្នុងមុខវិជ្ជា និងកម្រិតបច្ចុប្បន្ន។ ជម្រើសនេះនឹងបាត់នៅពេលអ្នកចាកចេញ។</span></p></li><li><strong><span class="en-original">Know where lessons are saved</span><span class="km-translation" lang="km">ដឹងពីកន្លែងរក្សាទុកមេរៀន</span></strong><p><span class="en-original">Your modules, lessons and pictures are saved in this browser on this device if browser storage is available. They should remain after refreshing or closing the browser. They do not automatically transfer to another device. If you clear this website’s stored data, your saved work can be removed.</span><span class="km-translation" lang="km">មុខវិជ្ជា មេរៀន និងរូបភាពរបស់អ្នកត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកលើឧបករណ៍នេះ ប្រសិនបើការរក្សាទុកមាន។ ជាទូទៅ វានៅតែមានបន្ទាប់ពីផ្ទុកទំព័រឡើងវិញ ឬបិទកម្មវិធីរុករក។ វាមិនផ្ទេរដោយស្វ័យប្រវត្តិទៅឧបករណ៍ផ្សេងទេ។ ប្រសិនបើអ្នកលុបទិន្នន័យដែលគេហទំព័រនេះបានរក្សាទុក ការងារដែលបានរក្សាទុកអាចត្រូវបានលុប។</span></p></li></ol></div></div>
+
+  <!-- ==================== 3. TOAST NOTIFICATION ==================== -->
+  <div id="toast-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-inner" class="bg-slate-900 text-white font-title font-bold text-sm sm:text-base px-6 py-3 rounded-full shadow-xl border-2 border-amber-300"></div>
+  </div>
+
+  <!-- ==================== 4. TROPHY COLLECTION MODAL ==================== -->
+  <div id="trophy-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-5">
+    <div class="bg-white rounded-3xl border-4 border-amber-400 shadow-2xl max-w-xl w-full p-6 sm:p-8 animate-pop relative">
+      <button type="button" onclick="closeTrophyModal()" class="btn-toy min-h-[44px] min-w-[44px] absolute top-5 right-5 bg-rose-500 text-white rounded-full font-bold text-lg flex items-center justify-center border-2 border-rose-700" aria-label="Close">✕</button>
+      <div class="text-center mb-6">
+        <div class="text-5xl mb-1.5">🏆⭐</div>
+        <h2 class="font-title font-bold text-2xl sm:text-3xl text-slate-900">Classroom Stars &amp; Badges</h2>
+        <p id="trophy-modal-sub" class="text-sm font-bold text-emerald-700 mt-1"></p>
+      </div>
+      <div id="trophy-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6"></div>
+      <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+        <button type="button" onclick="resetAllProgress()" class="btn-toy min-h-[46px] px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-title font-bold text-xs sm:text-sm">🔄 Reset All Stars</button>
+        <button type="button" onclick="closeTrophyModal()" class="btn-toy min-h-[46px] px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-title font-bold text-sm">Keep Exploring!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wheel-modal" class="wheel-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="wheel-title">
+    <div class="wheel-modal">
+      <div class="wheel-head">
+        <div><h2 id="wheel-title">🎡 Class Wheel</h2><p>Pick the next student to take a turn.</p></div>
+        <button id="wheel-close" class="wheel-close" type="button" onclick="closeWheel()" aria-label="Close wheel">×</button>
+      </div>
+      <div class="wheel-grid">
+        <div class="wheel-stage">
+          <div class="wheel-frame"><canvas id="class-wheel-canvas" width="400" height="400" aria-label="Student selection wheel"></canvas></div>
+          <p id="wheel-result" class="wheel-result" role="status" aria-live="polite"></p>
+          <div class="wheel-actions"><button id="wheel-spin" class="wheel-primary" type="button" onclick="spinClassWheel()">Spin the wheel</button><button class="wheel-secondary" type="button" onclick="resetWheelCycle()">New round</button></div>
+        </div>
+        <div class="wheel-panel">
+          <label for="wheel-names">Student names</label><p class="wheel-hint">Add one name per line.</p>
+          <textarea id="wheel-names" placeholder="Add student names here" aria-describedby="wheel-note"></textarea>
+          <div class="wheel-actions"><button class="wheel-secondary" type="button" onclick="saveWheelNames()">Add names</button></div>
+          <p id="wheel-note" class="wheel-note">Names are cleared when the wheel is closed or a new round starts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <script src="app.js"></script>
+  <script src="translations.js"></script>
+
+<script src="dialogs.js"></script>
+</body>
+</html>
