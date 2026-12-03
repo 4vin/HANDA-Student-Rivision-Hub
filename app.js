@@ -129,12 +129,12 @@
       }
 
       /* ======================================================================
-         3. KIRI MASCOT FEEDBACK & VARIED PHRASES
+         3. HALO MASCOT FEEDBACK & VARIED PHRASES
          ====================================================================== */
-      const KIRI_ENCOURAGEMENTS = [
-        { main: 'Welcome, friend! My name is KIRI. Tap an activity to begin!', sub: 'Try a hands-on activity and practice the movement together.' },
+      const HALO_ENCOURAGEMENTS = [
+        { main: 'Welcome, friend! My name is HALO. Tap an activity to begin!', sub: 'Try a hands-on activity and practice the movement together.' },
         { main: 'You are doing awesome! Want to try a harder level?', sub: 'Level 1 starts simple, Level 2 steps up, and Level 3 challenges you!' },
-        { main: 'Every try makes your brain stronger!', sub: 'Tap KIRI anytime for a new tip or cheer.' },
+        { main: 'Every try makes your brain stronger!', sub: 'Tap HALO anytime for a new tip or cheer.' },
         { main: 'Great focus! Take your time and test your skills.', sub: 'Connect lines, slide dials, type fast, and earn stars!' },
         { main: 'High-five, friend! Teamwork and curiosity win every time.', sub: 'Pick any mission card on the board to keep going!' }
       ];
@@ -210,22 +210,19 @@
       }
 
       function kiriEncourage() {
-        playSound('success');
-        triggerKiriReaction('talk');
-        const lines=[
-          ['Hehe, that tickles!','ហេហេ រមាស់ណាស់!'],
-          ['Stop it, it tickles! Hahaha!','ឈប់សិន រមាស់ណាស់! ហាហាហា!'],
-          ['Oh no, a tickle attack!','អូទេ! វាយប្រហារដោយការក្រញិច!'],
-          ['Hahaha! My giggles are escaping!','ហាហាហា! សំណើចរបស់ខ្ញុំកំពុងរត់ចេញហើយ!'],
-          ['You found my super-ticklish spot!','អ្នកបានរកឃើញកន្លែងដែលខ្ញុំរមាស់ខ្លាំងហើយ!']
-        ];
-        const line=lines[kiriPhraseIdx%lines.length];kiriPhraseIdx++;
-        const main=document.getElementById('kiri-text-en'),sub=document.getElementById('kiri-text-sub');
-        const bubble=document.getElementById('kiri-float-speech');if(bubble){bubble.textContent=T(line[0],line[1]);bubble.hidden=false;}
-        if(main)main.textContent=T(line[0],line[1]);
-        if(sub)sub.textContent=T('Hahaha! You made me laugh!','ហាហាហា! អ្នកធ្វើឱ្យខ្ញុំសើចហើយ!');
-        clearTimeout(window._kiriTickleTimer);
-        window._kiriTickleTimer=setTimeout(()=>{kiriPhraseIdx=0;if(bubble)bubble.hidden=true;setKiriMessage('','',false);},4000);
+        const box=document.getElementById('kiri-avatar-box'), bubble=document.getElementById('kiri-float-speech');
+        if(!box||!bubble||box.classList.contains('halo-away')||box.classList.contains('halo-angry'))return;
+        clearTimeout(window._kiriTickleTimer);clearTimeout(window._haloReturnTimer);
+        kiriPhraseIdx++;
+        playSound('success');triggerKiriReaction('talk');
+        const count=kiriPhraseIdx;
+        bubble.textContent=count===7?T('Okay, stop!','បានហើយ ឈប់ទៅ!'):count>=4?T('Come on, focus on the work!','តោះ ផ្តោតលើមេរៀន!'):T('It tickles!','ក្រញិចណាស់!');
+        bubble.hidden=false;
+        const reset=()=>{kiriPhraseIdx=0;bubble.hidden=true;box.classList.remove('halo-angry','halo-away');setKiriExpression('normal');};
+        if(count===7){
+          box.classList.add('halo-angry');setKiriExpression('oops');
+          window._kiriTickleTimer=setTimeout(()=>{bubble.hidden=true;box.classList.add('halo-away');window._haloReturnTimer=setTimeout(reset,850);},1600);
+        }else window._kiriTickleTimer=setTimeout(reset,6000);
       }
 
       function showToast(msg) {
@@ -331,9 +328,13 @@
         return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
-      function startLab() {
+      async function startLab() {
         getAudioContext();
         playSound('success');
+        const startButton=document.querySelector('#landing-screen button[onclick="startLab()"]');
+        if(startButton)startButton.disabled=true;
+        await lessonStorageReady;
+        if(startButton)startButton.disabled=false;
         document.getElementById('landing-screen')?.classList.add('hidden');
         document.getElementById('lab-workspace')?.classList.remove('hidden');
         state.activeSection = '';
@@ -348,7 +349,7 @@
           document.getElementById('module-modal-title')?.focus();
         }, 0);
         setKiriMessage(
-          'Welcome, friend! My name is KIRI. Choose a module, level and activity!',
+          'Welcome, friend! My name is HALO. Choose a module, level and activity!',
           'Choose a topic, then teach with flashcards, matching and typing.',
           true
         );
@@ -2814,7 +2815,7 @@
         ],
         3: [
           { name: 'Syntax Sentinel', avatar: '🛡️', weapon: '⚡', sky: 'from-slate-900 via-blue-950 to-slate-950', prompts: ['First, wash your hands; then, dry them!', 'Did you ask permission before sharing?'] },
-          { name: 'Grammar Golem', avatar: '🗿', weapon: '💥', sky: 'from-indigo-950 via-purple-950 to-slate-950', prompts: ['Kiri, Sam, and Mia built the project.', 'Always check links: stay safe online!'] },
+          { name: 'Grammar Golem', avatar: '🗿', weapon: '💥', sky: 'from-indigo-950 via-purple-950 to-slate-950', prompts: ['HALO, Sam, and Mia built the project.', 'Always check links: stay safe online!'] },
           { name: 'Omega Core', avatar: '👑', weapon: '🔥', sky: 'from-rose-950 via-slate-950 to-black', prompts: ['Respect boundaries, speak clearly, and ask!', 'Great habits grow every single day.'] }
         ]
       };
@@ -2863,7 +2864,7 @@
             <div class="relative overflow-hidden bg-gradient-to-b ${boss.sky} text-white rounded-3xl p-6 mb-6 border-4 border-indigo-400">
               <div class="flex items-center justify-between gap-4 max-w-2xl mx-auto mb-3 text-xs sm:text-sm font-title font-bold">
                 <div class="w-40">
-                  <div class="flex justify-between mb-1"><span>🐯 KIRI</span><span>${kiriHp}%</span></div>
+                  <div class="flex justify-between mb-1"><span>🐯 HALO</span><span>${kiriHp}%</span></div>
                   <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden">
                     <div class="h-full bg-emerald-400 transition-all duration-300" style="width:${kiriHp}%"></div>
                   </div>
@@ -4495,7 +4496,7 @@
         if(!confirm(T('Remove “'+name+'” from the menu? Its topics will no longer be accessible.','លុប “'+name+'” ចេញពីម៉ឺនុយ? ប្រធានបទរបស់វានឹងមិនអាចបើកបានទៀតទេ។')))return;
         const updated=new Set(removedModules);updated.add(id);
         try{localStorage.setItem(DELETED_MODULE_KEY,JSON.stringify([...updated]));}catch(e){alert(T('Could not save this change. Browser storage may be blocked or full.','មិនអាចរក្សាទុកការផ្លាស់ប្ដូរនេះបានទេ។ ទំហំផ្ទុកអាចពេញ ឬត្រូវបានរារាំង។'));return;}
-        removedModules=updated;undoableTopics.clear();state.activeSection=null;state.activeModule='map';saveState();updateHeaderUI();refreshSubjectMenu();renderActiveStage();showToast(T('Module removed.','បានលុបមុខវិជ្ជា។'));
+        removedModules=updated;undoableTopics.clear();state.activeSection='';state.activeModule='map';saveState();updateHeaderUI();refreshSubjectMenu();renderActiveStage();showToast(T('Module removed.','បានលុបមុខវិជ្ជា។'));
       }
       let editingSubjectId=null;
       function openSubjectCreator(id){
@@ -4529,21 +4530,72 @@
       function E(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
       function km(){return document.body.classList.contains('lang-km');} function both(){return document.body.classList.contains('lang-both');} function T(en,kh){en=en||'';kh=kh||'';if(!en)return kh;if(!kh)return en;return both()?en+' / '+kh:km()?kh:en;} function term(p){return (state.activeSection==='english'&&km()&&p[0]&&p[2]?p[0]+' — '+p[2]:T(p[0],p[2]))||T('Look at the picture','មើលរូបភាព');} function meaning(p){return T(p[1],p[3])||T('No meaning added yet','មិនទាន់បានបន្ថែមអត្ថន័យ');}
       function readEdits(){try{const x=JSON.parse(localStorage.getItem(LK)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}catch(e){return {};}}
+      // Large lesson records (including images) are stored separately in IndexedDB.
+      // The legacy localStorage copy is intentionally retained, never re-imported
+      // after the atomic migration marker has been committed.
       editData=readEdits();
+      const LEGACY_MODULE_CATALOG='__module_catalog_v1__';
+      const LESSON_DB='handa_revision_lessons_v1', LESSON_STORE='lessons', MIGRATION_MARKER='__legacy_migrated__';
+      let lessonDB=null, persistedLessons=new Map(), lessonStorageError=null, lessonSaveBusy=false;
+      function transactionDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||new Error('Storage transaction aborted'));tx.onerror=()=>{};});}
+      function openLessonDB(){return new Promise((resolve,reject)=>{
+        let request, settled=false;
+        const timer=setTimeout(()=>finish(new Error('Opening local database timed out')),6000);
+        function finish(error,db){if(settled){if(db)db.close();return;}settled=true;clearTimeout(timer);if(error)reject(error);else resolve(db);}
+        try{request=indexedDB.open(LESSON_DB,1);}catch(e){finish(e);return;}
+        request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(LESSON_STORE))request.result.createObjectStore(LESSON_STORE);};
+        request.onerror=()=>finish(request.error||new Error('IndexedDB unavailable'));
+        request.onblocked=()=>finish(new Error('Close other tabs of the hub and reload'));
+        request.onsuccess=()=>finish(null,request.result);
+      });}
+      async function initializeLessonStorage(){
+        try{
+          lessonDB=await openLessonDB();
+          lessonDB.onversionchange=()=>{lessonDB.close();lessonDB=null;lessonStorageError=new Error('Database changed; reload the page');};
+          // Use one read/write transaction so two tabs cannot migrate twice.
+          const tx=lessonDB.transaction(LESSON_STORE,'readwrite'), done=transactionDone(tx), store=tx.objectStore(LESSON_STORE);
+          const marker=store.get(MIGRATION_MARKER);
+          marker.onsuccess=()=>{if(marker.result!==true){for(const [key,value] of Object.entries(editData)){if(key!==MIGRATION_MARKER)store.put(value,key);}store.put(true,MIGRATION_MARKER);}};
+          await done;
+          const readTx=lessonDB.transaction(LESSON_STORE,'readonly'), readDone=transactionDone(readTx), readStore=readTx.objectStore(LESSON_STORE), keys=readStore.getAllKeys(), values=readStore.getAll();
+          await readDone;
+          const loaded=Object.create(null);
+          keys.result.forEach((key,i)=>{if(typeof key==='string'&&key!==MIGRATION_MARKER)loaded[key]=values.result[i];});
+          if (loaded[LEGACY_MODULE_CATALOG]) {
+            recoverLegacyCatalog(loaded[LEGACY_MODULE_CATALOG]);
+            delete loaded[LEGACY_MODULE_CATALOG];
+          }
+          editData=loaded;persistedLessons=new Map(Object.entries(loaded));
+        }catch(error){lessonStorageError=error;if(lessonDB)lessonDB.close();lessonDB=null;console.warn('Handa lesson storage unavailable:',error);}
+      }
+      const lessonStorageReady=initializeLessonStorage();
+      function storageWarning(){return T('Lesson storage is unavailable. Existing local backup data may be shown, but new lesson changes cannot be saved. Close other hub tabs, allow browser storage and reload.','ទំហំផ្ទុកមេរៀនមិនអាចប្រើបានទេ។ អាចបង្ហាញទិន្នន័យចាស់ ប៉ុន្តែមិនអាចរក្សាទុកការកែប្រែថ្មីបានទេ។ សូមបិទផ្ទាំងផ្សេង អនុញ្ញាតការផ្ទុកទិន្នន័យ ហើយផ្ទុកទំព័រឡើងវិញ។');}
       function validLesson(d){return !!(d&&typeof d==='object'&&((typeof d.en==='string'&&d.en.trim())||(typeof d.kh==='string'&&d.kh.trim()))&&Array.isArray(d.pairs)&&d.pairs.every(p=>Array.isArray(p)&&(p.length===4||p.length===5)&&p.every(x=>typeof x==='string')));}
-      function getLesson(id){
+      function getLesson(id, section=state.activeSection, level=state.currentLevel, records=editData){
         const suffix=id.match(/^(.*)~(more|saved1|saved2|saved3)$/);
         if(suffix){
-          const base=LESSONS[suffix[1]],own=editData[id];if(validLesson(own))return own;
+          const base=LESSONS[suffix[1]],own=records[id];if(validLesson(own))return own;
           if(!base)return null;
           if(suffix[2]==='more')return {...base,en:base.en+' — More to explore',kh:base.kh+' — ស្វែងយល់បន្ថែម',pairs:LEVEL_ADDITIONS[suffix[1]]};
-          const saved=editData[suffix[1]+'@'+suffix[2].slice(-1)];
+          const saved=records[suffix[1]+'@'+suffix[2].slice(-1)];
           return validLesson(saved)?saved:null;
         }
-        const lvl=['tech','hygiene'].includes(state.activeSection)?1:normalizeLvl(state.currentLevel),base=LESSONS[id],own=editData[id+'@'+lvl]||editData[id];
+        const lvl=['tech','hygiene'].includes(section)?1:normalizeLvl(level),base=LESSONS[id],own=records[id+'@'+lvl]||records[id];
         if(validLesson(own))return own;if(!base)return null;return {...base};
       }
-      function saveEdits(){try{localStorage.setItem(LK,JSON.stringify(editData));return true;}catch(e){return false;}}
+      async function saveEdits(){
+        await lessonStorageReady;
+        if(!lessonDB||lessonStorageError)return false;
+        try{
+          const snapshot=new Map(Object.entries(editData));
+          const tx=lessonDB.transaction(LESSON_STORE,'readwrite'),done=transactionDone(tx),store=tx.objectStore(LESSON_STORE);
+          // Only changed records are written. Unchanged records in another tab
+          // are not overwritten by this tab's snapshot.
+          for(const key of persistedLessons.keys())if(!snapshot.has(key))store.delete(key);
+          for(const [key,value] of snapshot)if(key!==MIGRATION_MARKER&&persistedLessons.get(key)!==value)store.put(value,key);
+          await done;persistedLessons=snapshot;return true;
+        }catch(error){console.warn('Handa could not save lesson:',error);return false;}
+      }
       function shuffle(n){const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
       function topicIcon(id){
         const icons={parts:'🖥️',mouse:'🖱️',printer:'🖨️',safety:'🔐',keyboard:'⌨️','parts~more':'⚙️','mouse~more':'🖲️','printer~more':'📄','safety~more':'🛡️','keyboard~more':'🔤',care_daily:'🧼',care_wellbeing:'☀️',care_healthy_foods:'🥗',care_boundaries:'🤝',care_roads:'🚦',r_helmet:'🚲',en_basic:'💬',en_sentence:'📝',en_grammar:'📚',math_count:'🔢',math_add:'➕',math_multiply:'✖️'};
@@ -4552,7 +4604,7 @@
       const DELETED_TOPIC_KEY='handa_removed_topics_v1';
       let removedTopics=new Set(),undoableTopics=new Set();
       try{const saved=JSON.parse(localStorage.getItem(DELETED_TOPIC_KEY)||'[]');if(Array.isArray(saved))removedTopics=new Set(saved.filter(x=>typeof x==='string'));}catch(e){}
-      function topicScope(){return state.activeSection+'|'+(hasLevels(state.activeSection)?normalizeLvl(state.currentLevel):'all')+'|';}
+      function topicScope(section=state.activeSection, level=state.currentLevel){return section+'|'+(hasLevels(section)?normalizeLvl(level):'all')+'|';}
       function persistRemovedTopics(){try{localStorage.setItem(DELETED_TOPIC_KEY,JSON.stringify([...removedTopics]));return true;}catch(e){return false;}}
       function deleteTopic(id){
         const d=getLesson(id);if(!d)return;
@@ -4566,16 +4618,16 @@
         if(!saved)showToast(T('Browser storage blocked: restoration lasts only for this session.','កម្មវិធីរុករករារាំងការរក្សាទុក៖ ការស្ដារមានតែសម្រាប់ពេលនេះ។'));
       }
       function removedCount(){const prefix=topicScope();return [...undoableTopics].filter(key=>key.startsWith(prefix)).length;}
-      function allIds(){
-        const section=state.activeSection,lev=normalizeLvl(state.currentLevel),unlevelled=!hasLevels(section);
+      function allIds(section=state.activeSection, level=state.currentLevel, records=editData){
+        const lev=normalizeLvl(level),unlevelled=!hasLevels(section);
         const base=section==='hygiene'?['care_daily','care_wellbeing','care_healthy_foods','care_boundaries','care_roads','r_helmet']:(SECTION_IDS[section]||[]);
         const built=base.filter(id=>!LESSONS[id].level||LESSONS[id].level===lev);
         const extras=unlevelled&&section!=='hygiene'?built.filter(id=>LEVEL_ADDITIONS[id]).map(id=>id+'~more'):[];
         const previousHealth=[...SECTION_IDS.hygiene,...SECTION_IDS.boundaries,...SECTION_IDS.road];
-        const saved=unlevelled?(section==='hygiene'?previousHealth:built).flatMap(id=>[1,2,3].filter(n=>(n!==1||!built.includes(id))&&validLesson(editData[id+'@'+n])).map(n=>id+'~saved'+n)):[];
-        if(section==='hygiene')previousHealth.forEach(id=>{if(!built.includes(id)&&validLesson(editData[id]))saved.push(id);if(validLesson(editData[id+'~more']))saved.push(id+'~more');});
-        const custom=Object.keys(editData).filter(id=>!id.includes('@')&&!id.includes('~')&&!LESSONS[id]&&validLesson(editData[id])&&(editData[id].section===section||(section==='hygiene'&&['boundaries','road'].includes(editData[id].section)))&&(unlevelled||!editData[id].level||editData[id].level===lev));
-        return [...built,...extras,...saved,...custom].filter(id=>!removedTopics.has(topicScope()+id));
+        const saved=unlevelled?(section==='hygiene'?previousHealth:built).flatMap(id=>[1,2,3].filter(n=>(n!==1||!built.includes(id))&&validLesson(records[id+'@'+n])).map(n=>id+'~saved'+n)):[];
+        if(section==='hygiene')previousHealth.forEach(id=>{if(!built.includes(id)&&validLesson(records[id]))saved.push(id);if(validLesson(records[id+'~more']))saved.push(id+'~more');});
+        const custom=Object.keys(records).filter(id=>!id.includes('@')&&!id.includes('~')&&!LESSONS[id]&&validLesson(records[id])&&(records[id].section===section||(section==='hygiene'&&['boundaries','road'].includes(records[id].section)))&&(unlevelled||!records[id].level||records[id].level===lev));
+        return [...built,...extras,...saved,...custom].filter(id=>!removedTopics.has(topicScope(section,lev)+id));
       }
       function pairHasPrompt(p){return Array.isArray(p)&&!!(p[0]||p[2]||p[4]);}
       function pairHasAnswer(p){return Array.isArray(p)&&!!(p[1]||p[3]);}
@@ -4689,14 +4741,17 @@
         if(editorForm)editorForm.addEventListener('submit',saveLesson);
         if(saveButton)saveButton.addEventListener('click',saveLesson);
       }
-      function saveLesson(e){
-        if(e)e.preventDefault();if(pendingImageUploads){imageMessage(T('Please wait for your picture to finish loading.','សូមរង់ចាំរូបភាពផ្ទុករួចរាល់។'));return;}syncEditorDraft();
+      async function saveLesson(e){
+        if(e)e.preventDefault();if(lessonSaveBusy)return;if(pendingImageUploads){imageMessage(T('Please wait for your picture to finish loading.','សូមរង់ចាំរូបភាពផ្ទុករួចរាល់។'));return;}syncEditorDraft();
         let en=editDraft.en.trim(),kh=editDraft.kh.trim();if(!en&&!kh){if(km())kh='មេរៀនថ្មី';else en='New lesson';}
         const out={};for(const key of editorKeys)out[key]=editDraft[key].slice(0,editCounts[key]).map(row=>row.map(v=>v.trim())).filter(row=>row.some(Boolean));
-        const lvl=normalizeLvl(state.currentLevel),id=lessonId||('custom_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),savedAlias=id.match(/^(.*)~saved([123])$/);
-        const key=savedAlias?savedAlias[1]+'@'+savedAlias[2]:(LESSONS[id]?id+'@'+lvl:id);
+        const lvl=normalizeLvl(state.currentLevel),id=lessonId||('custom_'+Date.now()+'_'+Math.random().toString(36).slice(2,7));
+        const key=lessonStorageKey(id, lvl);
         const previous=editData[key];editData[key]={en,kh,pairs:out.pairs,matchPairs:out.matchPairs,dragPairs:editDraft.dragPairs.map(row=>row.slice()),blanks:out.blanks,quiz:out.quiz,section:state.activeSection,level:lvl};
-        if(saveEdits()){
+        lessonSaveBusy=true;
+        const saveButton=document.getElementById('save-lesson-button');if(saveButton)saveButton.disabled=true;
+        const saved=await saveEdits();lessonSaveBusy=false;if(saveButton)saveButton.disabled=false;
+        if(saved){
           editDraft=null;backTopics();
           const stage=document.getElementById('active-stage');
           const card=stage&&Array.from(stage.querySelectorAll('[data-open-lesson]')).find(el=>el.dataset.openLesson===id);
@@ -4707,9 +4762,291 @@
           imageMessage(T('Could not save on this browser. Storage may be full or blocked. Your changes are still here; try fewer pictures or open the file directly on your computer.','មិនអាចរក្សាទុកក្នុងកម្មវិធីរុករកនេះបានទេ។ ទំហំអាចពេញ ឬត្រូវបានរារាំង។ ការកែប្រែនៅតែមាននៅទីនេះ។ សូមសាកល្បងកាត់បន្ថយរូបភាព ឬបើកឯកសារដោយផ្ទាល់លើកុំព្យូទ័រ។'));
         }
       }
-      function resetLesson(){if(!lessonId||!LESSONS[lessonId])return;if(confirm(T('Restore the original lesson? Your edits to this lesson will be removed.','ត្រឡប់ទៅមេរៀនដើម? ការកែប្រែរបស់អ្នកនឹងត្រូវលុប។'))){delete editData[lessonId+'@'+normalizeLvl(state.currentLevel)];delete editData[lessonId];if(saveEdits())openLesson(lessonId);}}
-      function exportLessons(){const blob=new Blob([JSON.stringify(editData,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='handa-lesson-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-      function importLessons(el){const file=el.files[0];if(!file)return;const f=new FileReader();f.onload=()=>{try{const obj=JSON.parse(f.result);if(!obj||Array.isArray(obj)||typeof obj!=='object'||Object.values(obj).some(d=>!validLesson(d)||!SEC[d.section]))throw Error();Object.assign(editData,obj);if(saveEdits())renderActiveStage();}catch(e){alert(T('Invalid backup file.','ឯកសារបម្រុងទុកមិនត្រឹមត្រូវ។'));}el.value='';};f.readAsText(file);}
+      async function resetLesson(){if(lessonSaveBusy||!lessonId||!LESSONS[lessonId])return;if(confirm(T('Restore the original lesson? Your edits to this lesson will be removed.','ត្រឡប់ទៅមេរៀនដើម? ការកែប្រែរបស់អ្នកនឹងត្រូវលុប។'))){const id=lessonId,previous={...editData};delete editData[id+'@'+normalizeLvl(state.currentLevel)];delete editData[id];lessonSaveBusy=true;const saved=await saveEdits();lessonSaveBusy=false;if(saved)openLesson(id);else{editData=Object.assign(Object.create(null),previous);alert(storageWarning());}}}
+      // A file can carry one topic, a whole module across levels, or all teacher changes.
+      function lessonStorageKey(id, level) {
+        const saved = id.match(/^(.*)~saved([123])$/);
+        if (saved) return saved[1] + '@' + saved[2];
+        return Object.hasOwn(LESSONS, id) ? id + '@' + level : id;
+      }
+
+      const builtinModules = ['english', 'maths', 'tech', 'hygiene'];
+      const displayModule = id => ['boundaries', 'road'].includes(id) ? 'hygiene' : id;
+
+      async function readLessonRecords() {
+        const tx = lessonDB.transaction(LESSON_STORE, 'readonly');
+        const done = transactionDone(tx);
+        const store = tx.objectStore(LESSON_STORE);
+        const keys = store.getAllKeys();
+        const values = store.getAll();
+        await done;
+        const records = Object.create(null);
+        keys.result.forEach((key, index) => {
+          if (key !== MIGRATION_MARKER && key !== LEGACY_MODULE_CATALOG) records[key] = values.result[index];
+        });
+        return records;
+      }
+
+      function transferLabels(kind) {
+        if (kind === 'lesson') return T('Download lesson', 'ទាញយកមេរៀន');
+        if (kind === 'module') return T('Download module', 'ទាញយកមុខវិជ្ជា');
+        return T('Download all', 'ទាញយកទាំងអស់');
+      }
+
+      function transferControls(scope) {
+        const download = '<button type="button" class="teach-btn transfer-download" data-download="' +
+          scope + '" onclick="exportLessons(this.dataset.download)">↓ ' + E(transferLabels(scope)) + '</button>';
+        const upload = '<button type="button" class="teach-btn transfer-upload" onclick="chooseLessonFile()">↑ ' +
+          E(T('Upload lesson', 'បញ្ចូលមេរៀនពីឯកសារ')) + '</button>';
+        return '<div class="teach-actions transfer-actions">' + download + upload + '</div>';
+      }
+
+      function chooseLessonFile() {
+        if (!lessonSaveBusy) document.getElementById('lesson-backup-file').click();
+      }
+
+      function makeBackup(scope, section, level, topic, records) {
+        const all = scope === 'all';
+        const moduleIds = all ? [...builtinModules, ...customSubjects.map(s => s.id)] : [section];
+        const backup = {
+          format: 'handa-revision-backup', version: 2, scope,
+          customSubjects: customSubjects.filter(s => moduleIds.includes(s.id)),
+          visibleModules: moduleIds.filter(id => !removedModules.has(id)),
+          removedModules: all ? [...removedModules] : [],
+          visibleTopics: [], removedTopics: [], lessons: Object.create(null)
+        };
+        if (!all) backup.section = section;
+        if (scope === 'lesson') Object.assign(backup, {topic, level});
+        for (const id of backup.visibleModules) {
+          const levels = scope === 'lesson' ? [level] : hasLevels(id) ? [1, 2, 3] : [1];
+          for (const n of levels) {
+            const ids = scope === 'lesson' ? [topic] : allIds(id, n, records);
+            for (const item of ids) {
+              backup.visibleTopics.push(topicScope(id, n) + item);
+              if (all) continue; // The stock curriculum already ships with every Hub.
+              const lesson = getLesson(item, id, n, records);
+              if (!validLesson(lesson)) throw new Error('Missing lesson');
+              const key = lessonStorageKey(item, n);
+              backup.lessons[key] = {...lesson, section: id, level: Number(key.match(/@([123])$/)?.[1] || lesson.level || n)};
+            }
+          }
+        }
+        if (all) backup.lessons = records;
+        if (scope !== 'lesson') {
+          backup.removedTopics = [...removedTopics].filter(key => all || key.startsWith(section + '|'));
+        }
+        return backup;
+      }
+
+      async function exportLessons(scope = 'all') {
+        if (lessonSaveBusy) return;
+        const section = state.activeSection, level = normalizeLvl(state.currentLevel), topic = lessonId;
+        if (!['all', 'module', 'lesson'].includes(scope) || (scope !== 'all' && !section)) return;
+        await lessonStorageReady;
+        if (!lessonDB || lessonStorageError) { alert(storageWarning()); return; }
+        try {
+          const records = await readLessonRecords();
+          const backup = makeBackup(scope, section, level, topic, records);
+          const name = scope === 'lesson' ? getLesson(topic, section, level, records) : null;
+          const title = name ? name.en || name.kh : SEC[section]?.[0] || SEC[section]?.[1] || '';
+          const safeName = title.trim().replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 65);
+          const a = document.createElement('a');
+          a.download = scope === 'all' ? 'handa-lesson-backup.json' : 'handa-' + scope + '-' + (safeName || scope) + '.json';
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], {type: 'application/json'}));
+          a.addEventListener('click', event => event.stopPropagation());
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+          showToast(T('Download started.', 'បានចាប់ផ្ដើមទាញយកឯកសារ។'));
+        } catch (error) {
+          console.warn('Could not download Hub content', error);
+          alert(T('Could not download the file. Please reopen the Hub and try again.', 'មិនអាចទាញយកឯកសារបានទេ។ សូមបើកកម្មវិធីឡើងវិញ រួចសាកល្បងម្ដងទៀត។'));
+        }
+      }
+
+      function validBackupSubject(x) {
+        return x && typeof x.id === 'string' && /^custom_subject_[a-z0-9_]+$/.test(x.id) &&
+          typeof x.en === 'string' && typeof x.kh === 'string' && (x.en.trim() || x.kh.trim()) &&
+          typeof x.icon === 'string' && typeof x.levels === 'boolean' && ['core', 'elective'].includes(x.category);
+      }
+      function recoverLegacyCatalog(catalog) {
+        // Some early installations kept this metadata next to lesson records.
+        // A newer explicit value, including an empty collection, wins.
+        if (!Array.isArray(catalog.subjects) || !catalog.subjects.every(validBackupSubject)) return;
+        if (localStorage.getItem(CUSTOM_SUBJECT_KEY) === null) {
+          localStorage.setItem(CUSTOM_SUBJECT_KEY, JSON.stringify(catalog.subjects));
+          customSubjects = catalog.subjects;
+          for (const s of customSubjects) {
+            SEC[s.id] = [s.en, s.kh, s.icon];
+            SECTION_IDS[s.id] ??= [];
+          }
+        }
+        for (const [key, values] of [[DELETED_MODULE_KEY, catalog.removedModules], [DELETED_TOPIC_KEY, catalog.removedTopics]]) {
+          if (localStorage.getItem(key) !== null || !Array.isArray(values) || !values.every(v => typeof v === 'string')) continue;
+          localStorage.setItem(key, JSON.stringify(values));
+          if (key === DELETED_MODULE_KEY) removedModules = new Set(values.filter(id => !moduleIsCore(id)));
+          else removedTopics = new Set(values);
+        }
+        refreshSubjectMenu();
+      }
+      function validTopicId(id) {
+        return typeof id === 'string' && /^[-a-zA-Z0-9_@~]+$/.test(id) &&
+          ![MIGRATION_MARKER, LEGACY_MODULE_CATALOG, '__proto__', 'prototype', 'constructor'].includes(id) && !Object.hasOwn(Object.prototype, id);
+      }
+      function validActivityRows(rows, min, max) {
+        return rows === undefined || Array.isArray(rows) && rows.every(row =>
+          Array.isArray(row) && row.length >= min && row.length <= max && row.every(v => typeof v === 'string'));
+      }
+      function readBackup(raw) {
+        const file = JSON.parse(raw);
+        const modern = file?.format === 'handa-revision-backup';
+        if (modern && file.version !== 2) throw new Error('Unsupported format');
+        const scope = modern ? file.scope ?? 'all' : 'all';
+        const records = modern ? file.lessons : file;
+        const legacyCatalog = records?.[LEGACY_MODULE_CATALOG];
+        const subjects = modern ? file.customSubjects : legacyCatalog?.subjects ?? [];
+        if (!['all', 'module', 'lesson'].includes(scope) || !Array.isArray(subjects) ||
+            !subjects.every(validBackupSubject) || !records || typeof records !== 'object' ||
+            Array.isArray(records) || (!modern && !Object.keys(records).length)) throw new Error('Invalid Hub file');
+        // Plain lesson-only downloads predate module headers. Preserve their original
+        // module ID so later restores still match even when the module was deleted.
+        const known = new Set([...Object.keys(SEC), ...subjects.map(s => s.id)]);
+        if (!modern) {
+          const missingParents = new Map();
+          for (const record of Object.values(records)) {
+            const id = record?.section;
+            if (typeof id !== 'string' || !/^custom_subject_[a-z0-9_]+$/.test(id) || known.has(id)) continue;
+            missingParents.set(id, missingParents.get(id) === true || Number(record.level) > 1);
+          }
+          let index = 0;
+          for (const [id, levels] of missingParents) {
+            const suffix = missingParents.size > 1 ? ' ' + (++index) : '';
+            subjects.push({id, levels, en:'Recovered module' + suffix, kh:'មុខវិជ្ជាដែលបានស្ដារ' + suffix, icon:'📘', category:'elective'});
+            known.add(id);
+          }
+        }
+        const section = file.section;
+        if (scope !== 'all' && (!known.has(section) || subjects.some(s => s.id !== section))) throw new Error('Invalid parent module');
+        const recordsByKey = Object.create(null);
+        for (const [key, d] of Object.entries(records)) {
+          if (key === LEGACY_MODULE_CATALOG) continue;
+          if (!validTopicId(key) || !validLesson(d) || !known.has(d.section) ||
+              (scope !== 'all' && displayModule(d.section) !== section) ||
+              !validActivityRows(d.matchPairs, 4, 5) || !validActivityRows(d.dragPairs, 4, 5) ||
+              !validActivityRows(d.blanks, 4, 9) || !validActivityRows(d.quiz, 8, 9)) throw new Error('Invalid lesson');
+          recordsByKey[key] = d;
+        }
+        if (scope === 'lesson' && (!validTopicId(file.topic) || ![1,2,3].includes(file.level) ||
+            Object.keys(recordsByKey).length !== 1 || !Object.hasOwn(recordsByKey, lessonStorageKey(file.topic, file.level)))) throw new Error('Invalid single lesson');
+        const list = (key, fallback, valid) => {
+          const values = modern && Object.hasOwn(file, key) ? file[key] : fallback;
+          if (!Array.isArray(values) || !values.every(valid)) throw new Error('Invalid ' + key);
+          return values;
+        };
+        const validModule = id => known.has(id) && (scope === 'all' || id === section);
+        const validVisibility = key => {
+          if (typeof key !== 'string') return false;
+          const [id, level, topic, extra] = key.split('|');
+          return extra === undefined && validModule(id) && ['1', '2', '3', 'all'].includes(level) && validTopicId(topic);
+        };
+        const hiddenModules = list('removedModules', legacyCatalog?.removedModules ?? [], validModule);
+        const hiddenTopics = list('removedTopics', legacyCatalog?.removedTopics ?? [], validVisibility);
+        if (scope === 'lesson' && (hiddenModules.length || hiddenTopics.length)) throw new Error('Unexpected deletion settings');
+        const fallbackModules = (modern || legacyCatalog ? [...builtinModules, ...subjects.map(s => s.id)] :
+          [...new Set(Object.values(recordsByKey).map(d => displayModule(d.section)))]).filter(id => !hiddenModules.includes(id));
+        const visibleModules = list('visibleModules', fallbackModules, validModule);
+        // Old files have no visibility list. Recover the topics represented by their saved records.
+        const fallbackTopics = Object.entries(recordsByKey).map(([key, d]) => {
+          const id = displayModule(d.section);
+          const levelled = subjects.find(s => s.id === id)?.levels ?? hasLevels(id);
+          const level = Number(key.match(/@([123])$/)?.[1] || d.level || 1);
+          let topic = key.replace(/@[123]$/, '');
+          if (!levelled && level > 1 && /@[123]$/.test(key)) topic += '~saved' + level;
+          return id + '|' + (levelled ? level : 'all') + '|' + topic;
+        }).filter(key => !hiddenTopics.includes(key));
+        const visibleTopics = list('visibleTopics', fallbackTopics, validVisibility);
+        return {scope, section, level: file.level, topic: file.topic, subjects, records: recordsByKey,
+          hiddenModules, hiddenTopics, visibleModules, visibleTopics};
+      }
+
+      function restoredVisibility(existing, visible, hidden) {
+        const result = new Set(existing);
+        visible.forEach(key => result.delete(key));
+        hidden.forEach(key => result.add(key));
+        return result;
+      }
+
+      async function importLessons(input) {
+        const file = input.files[0];
+        input.value = '';
+        if (!file || lessonSaveBusy) return;
+        lessonSaveBusy = true;
+        let previousRecords, previousMetadata = [], committed = false;
+        try {
+          await lessonStorageReady;
+          if (!lessonDB || lessonStorageError) { alert(storageWarning()); return; }
+          const data = readBackup(await file.text());
+          const title = data.scope === 'lesson' ? T('Restore this lesson?', 'ស្ដារមេរៀននេះឬ?') :
+            data.scope === 'module' ? T('Restore this module?', 'ស្ដារមុខវិជ្ជានេះឬ?') : T('Restore this backup?', 'ស្ដារឯកសារបម្រុងនេះឬ?');
+          const message = T('A matching saved copy will be updated. Other lessons are kept.', 'ច្បាប់ចម្លងដែលត្រូវគ្នានឹងត្រូវបានធ្វើបច្ចុប្បន្នភាព។ មេរៀនផ្សេងទៀតនៅរក្សាទុកដដែល។');
+          if (!confirm(title + '\n\n' + file.name + '\n' + message)) return;
+          const byId = new Map(customSubjects.map(s => [s.id, s]));
+          for (const subject of data.subjects) {
+            if (data.scope !== 'lesson' || !byId.has(subject.id)) byId.set(subject.id, subject);
+          }
+          const nextSubjects = [...byId.values()];
+          const nextModules = restoredVisibility(removedModules, data.visibleModules, data.hiddenModules);
+          for (const id of nextModules) {
+            if (['english', 'maths'].includes(id) || byId.get(id)?.category === 'core') nextModules.delete(id);
+          }
+          const nextTopics = restoredVisibility(removedTopics, data.visibleTopics, data.hiddenTopics);
+          const metadata = [[CUSTOM_SUBJECT_KEY, nextSubjects], [DELETED_MODULE_KEY, [...nextModules]],
+            [DELETED_TOPIC_KEY, [...nextTopics]]];
+          previousMetadata = metadata.map(([key]) => [key, localStorage.getItem(key)]);
+          previousRecords = editData;
+          for (const [key, value] of metadata) localStorage.setItem(key, JSON.stringify(value));
+          editData = Object.assign(Object.create(null), editData, data.records);
+          if (!await saveEdits()) throw new Error('Storage write failed');
+          committed = true;
+          customSubjects = nextSubjects;
+          removedModules = nextModules;
+          removedTopics = nextTopics;
+          for (const s of customSubjects) {
+            SEC[s.id] = [s.en, s.kh, s.icon];
+            SECTION_IDS[s.id] ??= [];
+          }
+          undoableTopics.clear();
+          refreshSubjectMenu();
+          if (data.scope !== 'all') {
+            closeModuleMenu();
+            selectSection(data.section);
+            if (data.scope === 'lesson') {
+              if (hasLevels(data.section) && data.level !== 1) selectLevel(data.level, true);
+              openLesson(data.topic);
+            }
+          } else {
+            if (removedModules.has(state.activeSection)) state.activeSection = '';
+            state.activeModule = 'map';
+            saveState();
+            updateHeaderUI();
+            renderActiveStage();
+          }
+          showToast(T('File restored.', 'បានស្ដារឯកសាររួចរាល់។'));
+        } catch (error) {
+          if (previousRecords !== undefined && !committed) {
+            editData = previousRecords;
+            for (const [key, value] of previousMetadata) {
+              try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch {}
+            }
+          }
+          console.warn('Hub file could not be restored', error);
+          alert(T('Could not restore this file. Choose a JSON file downloaded from the Hub and check available storage. The saved file must contain valid Hub lessons or modules.', 'មិនអាចស្ដារឯកសារនេះបានទេ។ សូមជ្រើសឯកសារ JSON ដែលបានទាញយកពីកម្មវិធីនេះ ហើយពិនិត្យទំហំទំនេរ។ ឯកសារត្រូវមានមេរៀន ឬមុខវិជ្ជាដែលអាចប្រើបានក្នុងកម្មវិធីនេះ។'));
+        } finally {
+          lessonSaveBusy = false;
+        }
+      }
+
       function mascot(){ return ''; }
       function revisionProgress(label, subtitle, current, total, complete){
         const progress=total?Math.max(0,Math.min(100,Math.round(complete*100/total))):0;
@@ -4754,13 +5091,14 @@
         const stage=document.getElementById('active-stage'),menu=document.getElementById('module-menu-panel');
         if(!stage||state.activeSection)return;
         if(menu&&!menu.hidden&&!menu.classList.contains('module-closing')){stage.innerHTML='';return;}
-        stage.innerHTML='<section class="welcome-quote"><div class="welcome-quote-mark" aria-hidden="true">“</div><blockquote>Every great journey begins with the courage to learn.</blockquote><p lang="km">ដំណើរដ៏អស្ចារ្យគ្រប់យ៉ាង ចាប់ផ្តើមពីភាពក្លាហានក្នុងការរៀន។</p></section>';
+        stage.innerHTML='<section class="welcome-quote"><div class="welcome-quote-mark" aria-hidden="true">“</div><blockquote>Every great journey begins with the courage to learn.</blockquote><p lang="km">ដំណើរដ៏អស្ចារ្យគ្រប់យ៉ាង ចាប់ផ្តើមពីភាពក្លាហានក្នុងការរៀន។</p><button type="button" class="teach-btn welcome-upload" onclick="chooseLessonFile()">↑ '+E(T('Upload module','បញ្ចូលមុខវិជ្ជាពីឯកសារ'))+'</button></section>';
       }
       function lessonRender(stage){
         if(!stage)return;
+        if(state.activeSection&&(!SEC[state.activeSection]||removedModules.has(state.activeSection))){state.activeSection='';state.activeModule='map';updateHeaderUI();}
         if(!state.activeSection){renderWelcomeQuote();return;}
         if(state.activeModule==='map'){
-          const ids=allIds();stage.innerHTML=`<section class="teach-shell">${mascot()}<h2>${E(T(SEC[state.activeSection][0],SEC[state.activeSection][1]))}</h2><p class="teach-muted">${T('Choose a topic to review together.','ជ្រើសរើសប្រធានបទដើម្បីរំលឹកមេរៀនជាមួយគ្នា។')}</p>${state.activeSection.startsWith('custom_subject_')&&hasLevels(state.activeSection)?`<p class="teach-note">${T('Level '+normalizeLvl(state.currentLevel)+': add or edit lessons for this level. Select another level above to manage its lessons.','កម្រិត '+normalizeLvl(state.currentLevel)+'៖ បន្ថែម ឬកែប្រែមេរៀនសម្រាប់កម្រិតនេះ។ ជ្រើសរើសកម្រិតផ្សេងខាងលើ ដើម្បីគ្រប់គ្រងមេរៀន។')}</p>`:''}<div class="teach-grid">${ids.map(id=>{const d=getLesson(id);return `<div class="topic-card-wrap"><button type="button" class="teach-card topic-open" data-open-lesson="${E(id)}"><span>${topicIcon(id)}</span><strong>${E(T(d.en,d.kh))}</strong><small>${d.pairs.length} ${T('topics','ប្រធានបទ')}</small></button><button type="button" class="topic-delete" data-delete-lesson="${E(id)}" aria-label="${E(T('Delete topic','លុបប្រធានបទ')+': '+T(d.en,d.kh))}" title="${E(T('Delete topic','លុបប្រធានបទ'))}">🗑️ <span>${T('Delete','លុប')}</span></button></div>`;}).join('')}</div><div class="teach-actions"><button class="teach-btn" onclick="editLesson('')">＋ ${state.activeSection.startsWith('custom_subject_')&&hasLevels(state.activeSection)?T('Add lesson to Level '+normalizeLvl(state.currentLevel),'បន្ថែមមេរៀនទៅកម្រិត '+normalizeLvl(state.currentLevel)):T('Add a lesson','បន្ថែមមេរៀន')}</button>${customSubjects.some(x=>x.id===state.activeSection)?`<button type="button" class="teach-btn" onclick="event.stopPropagation();editSubject()">✏️ ${T('Edit module','កែប្រែមុខវិជ្ជា')}</button>`:''}${!moduleIsCore(state.activeSection)?`<button type="button" class="teach-btn topic-delete" onclick="deleteModule()">🗑️ ${T('Delete module','លុបមុខវិជ្ជា')}</button>`:''}${removedCount()?`<button class="teach-btn" onclick="restoreTopics()">↶ ${T('Restore deleted topics','ស្ដារប្រធានបទដែលបានលុប')} (${removedCount()})</button>`:''}</div><p class="teach-muted">${T('Changes are saved in this browser on this device.','ការកែប្រែត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកលើឧបករណ៍នេះ។')}</p></section>`;stage.querySelectorAll('[data-open-lesson]').forEach(b=>b.onclick=()=>openLesson(b.dataset.openLesson));stage.querySelectorAll('[data-delete-lesson]').forEach(b=>b.onclick=()=>deleteTopic(b.dataset.deleteLesson));return;
+          const ids=allIds();stage.innerHTML=`<section class="teach-shell">${mascot()}<h2>${E(T(SEC[state.activeSection][0],SEC[state.activeSection][1]))}</h2><p class="teach-muted">${T('Choose a topic to review together.','ជ្រើសរើសប្រធានបទដើម្បីរំលឹកមេរៀនជាមួយគ្នា។')}</p>${state.activeSection.startsWith('custom_subject_')&&hasLevels(state.activeSection)?`<p class="teach-note">${T('Level '+normalizeLvl(state.currentLevel)+': add or edit lessons for this level. Select another level above to manage its lessons.','កម្រិត '+normalizeLvl(state.currentLevel)+'៖ បន្ថែម ឬកែប្រែមេរៀនសម្រាប់កម្រិតនេះ។ ជ្រើសរើសកម្រិតផ្សេងខាងលើ ដើម្បីគ្រប់គ្រងមេរៀន។')}</p>`:''}<div class="teach-grid">${ids.map(id=>{const d=getLesson(id);return `<div class="topic-card-wrap"><button type="button" class="teach-card topic-open" data-open-lesson="${E(id)}"><span>${topicIcon(id)}</span><strong>${E(T(d.en,d.kh))}</strong><small>${availableModes(d).length} ${availableModes(d).length===1?T('activity','សកម្មភាព'):T('activities','សកម្មភាព')}</small></button><button type="button" class="topic-delete" data-delete-lesson="${E(id)}" aria-label="${E(T('Delete topic','លុបប្រធានបទ')+': '+T(d.en,d.kh))}" title="${E(T('Delete topic','លុបប្រធានបទ'))}">🗑️ <span>${T('Delete','លុប')}</span></button></div>`;}).join('')}</div><div class="teach-actions"><button class="teach-btn" onclick="editLesson('')">＋ ${state.activeSection.startsWith('custom_subject_')&&hasLevels(state.activeSection)?T('Add lesson to Level '+normalizeLvl(state.currentLevel),'បន្ថែមមេរៀនទៅកម្រិត '+normalizeLvl(state.currentLevel)):T('Add a lesson','បន្ថែមមេរៀន')}</button>${customSubjects.some(x=>x.id===state.activeSection)?`<button type="button" class="teach-btn" onclick="event.stopPropagation();editSubject()">✏️ ${T('Edit module','កែប្រែមុខវិជ្ជា')}</button>`:''}${!moduleIsCore(state.activeSection)?`<button type="button" class="teach-btn module-delete" onclick="deleteModule()">🗑️ ${T('Delete module','លុបមុខវិជ្ជា')}</button>`:''}${removedCount()?`<button class="teach-btn" onclick="restoreTopics()">↶ ${T('Restore deleted topics','ស្ដារប្រធានបទដែលបានលុប')} (${removedCount()})</button>`:''}</div>${transferControls('module')}${lessonStorageError?`<p class="teach-error" role="alert">${E(storageWarning())}</p>`:''}<p class="teach-muted">${T('Changes are saved in this browser on this device.','ការកែប្រែត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកលើឧបករណ៍នេះ។')}</p></section>`;stage.querySelectorAll('[data-open-lesson]').forEach(b=>b.onclick=()=>openLesson(b.dataset.openLesson));stage.querySelectorAll('[data-delete-lesson]').forEach(b=>b.onclick=()=>deleteTopic(b.dataset.deleteLesson));return;
         }
         if(state.activeModule==='edit_lesson'){editorRender(stage);return;}
         if(state.activeModule!=='new_lesson'){state.activeModule='map';lessonRender(stage);return;}
@@ -4779,11 +5117,11 @@
         ].filter(x=>available.includes(x[0]));
         const nav=modes.map(x=>'<button type="button" class="revision-nav-button '+(mode===x[0]?'is-active':'')+'" aria-pressed="'+(mode===x[0])+'" onclick="setMode(\''+x[0]+'\')"><span class="revision-nav-icon">'+x[1]+'</span><span class="revision-nav-copy"><strong>'+E(x[2])+'</strong><small>'+E(x[3])+' · '+x[4]+'</small></span></button>').join('');
         const safeNote=(lessonId==='b_touch'||lessonId==='care_boundaries')?'<p>'+T('Do not ask children to share personal experiences with the class. They can speak privately with a trusted adult.','កុំសុំឱ្យកុមារចែករំលែកបទពិសោធន៍ផ្ទាល់ខ្លួនមុខថ្នាក់។ ពួកគេអាចនិយាយជាឯកជនជាមួយមនុស្សធំដែលទុកចិត្ត។')+'</p>':'';
-        stage.innerHTML='<section class="teach-shell revision-page"><div class="revision-toolbar"><button class="teach-btn" onclick="backTopics()">← '+T('All topics','ប្រធានបទទាំងអស់')+'</button><button class="teach-btn" onclick="editLesson(lessonIdForEdit())">✏️ '+T('Edit lesson','កែប្រែមេរៀន')+'</button></div><div class="revision-title-row"><span class="revision-title-icon" aria-hidden="true">'+topicIcon(lessonId)+'</span><div><p class="revision-eyebrow">'+T('REVISION TOPIC','ប្រធានបទរំលឹកមេរៀន')+'</p><h2>'+title+'</h2></div></div><div class="revision-tip"><span aria-hidden="true">💡</span><div><strong>'+T('Revision tip','គន្លឹះរំលឹកមេរៀន')+'</strong><p>'+T('Ask students what they remember, practise together, then check understanding with a quiz.','សួរសិស្សអំពីអ្វីដែលពួកគេចងចាំ អនុវត្តជាមួយគ្នា រួចប្រើសំណួរដើម្បីពិនិត្យការយល់ដឹង។')+'</p>'+safeNote+'</div></div>'+(nav?'<nav class="revision-nav" aria-label="'+E(T('Revision activities','សកម្មភាពរំលឹកមេរៀន'))+'">'+nav+'</nav>':'')+'<div class="revision-work">'+body+'</div></section>';
+        stage.innerHTML='<section class="teach-shell revision-page"><div class="revision-toolbar"><button class="teach-btn" onclick="backTopics()">← '+T('All topics','ប្រធានបទទាំងអស់')+'</button><button class="teach-btn" onclick="editLesson(lessonIdForEdit())">✏️ '+T('Edit lesson','កែប្រែមេរៀន')+'</button>'+transferControls('lesson')+'</div><div class="revision-title-row"><span class="revision-title-icon" aria-hidden="true">'+topicIcon(lessonId)+'</span><div><p class="revision-eyebrow">'+T('REVISION TOPIC','ប្រធានបទរំលឹកមេរៀន')+'</p><h2>'+title+'</h2></div></div><div class="revision-tip"><span aria-hidden="true">💡</span><div><strong>'+T('Revision tip','គន្លឹះរំលឹកមេរៀន')+'</strong><p>'+T('Ask students what they remember, practise together, then check understanding with a quiz.','សួរសិស្សអំពីអ្វីដែលពួកគេចងចាំ អនុវត្តជាមួយគ្នា រួចប្រើសំណួរដើម្បីពិនិត្យការយល់ដឹង។')+'</p>'+safeNote+'</div></div>'+(nav?'<nav class="revision-nav" aria-label="'+E(T('Revision activities','សកម្មភាពរំលឹកមេរៀន'))+'">'+nav+'</nav>':'')+'<div class="revision-work">'+body+'</div></section>';
         if(mode==='match')requestAnimationFrame(showLines);
       }
       window.addEventListener('resize',showLines);
-      Object.assign(window,{openLesson,backTopics,deleteTopic,restoreTopics,setMode,shuffleMatches,checkBlank,moveBlank,moveCard,flipCard,pickItem,dropItem,beginDrag,checkTyping,quizChoice,quizNext,editLesson,resizeActivity,uploadItemImage,removeItemImage,saveLesson,resetLesson,exportLessons,importLessons,lessonIdForEdit:()=>lessonId,refreshLessonLanguage:()=>{if(document.getElementById('lab-workspace').classList.contains('hidden'))return;if(state.activeModule==='edit_lesson')syncEditorDraft();renderActiveStage();}});
+      Object.assign(window,{openLesson,backTopics,deleteTopic,restoreTopics,setMode,shuffleMatches,checkBlank,moveBlank,moveCard,flipCard,pickItem,dropItem,beginDrag,checkTyping,quizChoice,quizNext,editLesson,resizeActivity,uploadItemImage,removeItemImage,saveLesson,resetLesson,exportLessons,importLessons,chooseLessonFile,lessonIdForEdit:()=>lessonId,refreshLessonLanguage:()=>{if(document.getElementById('lab-workspace').classList.contains('hidden'))return;if(state.activeModule==='edit_lesson')syncEditorDraft();renderActiveStage();}});
 
       function renderActiveStage() {
         lessonRender(document.getElementById("active-stage")); return;
@@ -5006,7 +5344,7 @@
         const game=CLASS_GAMES[id], item=game[2][classRound];
         stage.innerHTML=`<div class="class-game"><div class="class-top"><button class="class-back" onclick="goHome()">← All activities</button><span class="class-tag">${game[0]} ${game[1]}</span><span class="class-count">${Math.min(classRound+1,3)} / 3</span></div>
         <div class="class-progress"><span style="width:${(classRound+(classAnswered?1:0))/3*100}%"></span></div>
-        <div class="class-content"><div class="class-emoji">${game[0]}</div><p class="class-overline">KIRI’S CLASS CHALLENGE</p><h2>${item[0]}</h2><p class="class-tip">Take turns. Pick the best answer!</p>
+        <div class="class-content"><div class="class-emoji">${game[0]}</div><p class="class-overline">HALO’S CLASS CHALLENGE</p><h2>${item[0]}</h2><p class="class-tip">Take turns. Pick the best answer!</p>
         <div class="class-choices">${classChoices.map(i=>`<button class="class-choice ${classAnswered?(i===0?'correct':i===classSelected?'incorrect':''):''}" onclick="chooseClassAnswer(${i})" ${classAnswered?'disabled':''}><span>${i===0&&classAnswered?'✓':choiceIcon(item[i+1])}</span>${item[i+1]}</button>`).join('')}</div>
         ${classAnswered?`<div class="class-feedback" role="status"><strong>${classSelected===0?'That’s right!':'Good try!'}</strong> ${item[3]}</div><button class="class-next" onclick="nextClassRound()">${classRound===2?'Finish & earn a star ⭐':'Next challenge →'}</button>`:''}</div>
         <div class="class-extra"><button onclick="openOriginalActivity()">Try the original activity →</button></div></div>`;
@@ -5058,11 +5396,11 @@
       // Purpose-built games replace repeated activities and abstract dials.
       const FRESH_GAMES = {
         'parts:3': {icon:'🛠️',title:'Computer Care Patrol',prompt:'Find the three ways to care for a computer.',mode:'collect',tiles:['🧹 Keep vents clear','🥤 Place drinks nearby','🖐️ Use clean, dry hands','🔌 Ask an adult about damaged cables','🌧️ Leave it in the rain'],answer:[0,2,3],tip:'Keep the computer dry and ask an adult about damaged equipment.'},
-        'b_bubble:3': {icon:'🧭',title:'Respect the Space',prompt:'Help KIRI solve each situation.',mode:'sequence',rounds:[
+        'b_bubble:3': {icon:'🧭',title:'Respect the Space',prompt:'Help HALO solve each situation.',mode:'sequence',rounds:[
           {q:'A friend moves away when you stand close. What can you do?',choices:['Give them more room','Move closer','Ignore them'],answer:0,tip:'Notice and respect when someone needs space.'},
           {q:'You want to borrow a friend’s things. What should you do?',choices:['Take them quietly','Ask first','Hide them'],answer:1,tip:'Ask before using someone else’s things.'},
           {q:'Someone keeps touching you after you say stop. What next?',choices:['Tell a trusted adult','Keep it secret','Say nothing'],answer:0,tip:'Tell a trusted adult who can help.'}]},
-        'h_teeth:2': {icon:'🦷',title:'Tooth-Care Detective',prompt:'Help KIRI make three healthy choices.',mode:'sequence',rounds:[
+        'h_teeth:2': {icon:'🦷',title:'Tooth-Care Detective',prompt:'Help HALO make three healthy choices.',mode:'sequence',rounds:[
           {q:'It is bedtime. What helps protect teeth?',choices:['Brush with fluoride toothpaste','Eat more sweets','Skip brushing'],answer:0,tip:'Brush teeth twice a day with fluoride toothpaste.'},
           {q:'What is a good everyday drink for teeth?',choices:['Sugary soft drink','Safe drinking water','A sweet energy drink'],answer:1,tip:'Choose safe water often.'},
           {q:'You have a toothache. Who can help?',choices:['A trusted adult or dental professional','Nobody','Keep it secret'],answer:0,tip:'Tell a trusted adult if your tooth hurts.'}]},
@@ -5082,17 +5420,17 @@
       };
       Object.assign(FRESH_GAMES, {
         'r_cross:1':{icon:'🚶',title:'Crossing Quest',prompt:'Put the crossing steps in order.',mode:'order',tiles:['👂 Listen','🛑 Stop','👀 Look both ways','🚶 Cross when clear'],answer:[1,2,0,3],clue:'Tap the steps in order.',tip:'Stop, look both ways and listen. Cross when it is safe.'},
-        'r_cross:2':{icon:'🚸',title:'Safe Crossing Detective',prompt:'Help KIRI cross safely.',mode:'sequence',rounds:[{q:'Where should you cross when available?',choices:['🚸 A safe crossing','🚗 Between parked cars','🏃 Anywhere without looking'],answer:0,tip:'Use a safe crossing when one is available.'},{q:'Traffic is still moving. What should you do?',choices:['✋ Wait in a safe place','🏃 Run across','📱 Look at a phone'],answer:0,tip:'Wait and keep checking traffic.'},{q:'A vehicle stops. What should you check?',choices:['👀 Other lanes and directions','🙈 Close your eyes','🚗 Stand behind the vehicle'],answer:0,tip:'Check both ways and all lanes before crossing.'}]},
-        'r_cross:3':{icon:'🚦',title:'Crossing Adventure',prompt:'Help KIRI cross the road.',mode:'collect',tiles:['🚸 Use a safe crossing','👀 Check both ways','👂 Listen for traffic','📱 Look at a phone while crossing','🚗 Walk out between parked cars'],answer:[0,1,2],tip:'Stay alert and use a safe crossing when available.'},
-        'r_helmet:1':{icon:'🪖',title:'Helmet Hero',prompt:'Help KIRI get ready for a ride.',mode:'collect',tiles:['🪖 Wear a helmet','✅ Fasten the strap','👑 Wear a paper crown','🩴 Wear a shoe on your head'],answer:[0,1],tip:'Wear a properly fitted helmet and fasten the strap.'},
+        'r_cross:2':{icon:'🚸',title:'Safe Crossing Detective',prompt:'Help HALO cross safely.',mode:'sequence',rounds:[{q:'Where should you cross when available?',choices:['🚸 A safe crossing','🚗 Between parked cars','🏃 Anywhere without looking'],answer:0,tip:'Use a safe crossing when one is available.'},{q:'Traffic is still moving. What should you do?',choices:['✋ Wait in a safe place','🏃 Run across','📱 Look at a phone'],answer:0,tip:'Wait and keep checking traffic.'},{q:'A vehicle stops. What should you check?',choices:['👀 Other lanes and directions','🙈 Close your eyes','🚗 Stand behind the vehicle'],answer:0,tip:'Check both ways and all lanes before crossing.'}]},
+        'r_cross:3':{icon:'🚦',title:'Crossing Adventure',prompt:'Help HALO cross the road.',mode:'collect',tiles:['🚸 Use a safe crossing','👀 Check both ways','👂 Listen for traffic','📱 Look at a phone while crossing','🚗 Walk out between parked cars'],answer:[0,1,2],tip:'Stay alert and use a safe crossing when available.'},
+        'r_helmet:1':{icon:'🪖',title:'Helmet Hero',prompt:'Help HALO get ready for a ride.',mode:'collect',tiles:['🪖 Wear a helmet','✅ Fasten the strap','👑 Wear a paper crown','🩴 Wear a shoe on your head'],answer:[0,1],tip:'Wear a properly fitted helmet and fasten the strap.'},
         'r_helmet:2':{icon:'🛵',title:'Helmet Check',prompt:'Pick the right safety checks.',mode:'sequence',rounds:[{q:'How should a helmet fit?',choices:['🪖 Snugly on the head','🎩 Loose and falling off','👜 Carried in a bag'],answer:0,tip:'A helmet should fit snugly.'},{q:'What should you do with the strap?',choices:['✅ Fasten it under the chin','❌ Leave it undone','🎀 Tie it to a bag'],answer:0,tip:'Fasten the chin strap.'},{q:'When is the helmet needed?',choices:['🛵 Before the ride starts','🏁 Only after arriving','📸 Only for a photo'],answer:0,tip:'Put your helmet on before riding.'}]},
         'r_helmet:3':{icon:'🔧',title:'Helmet Inspection',prompt:'Choose three good helmet habits.',mode:'collect',tiles:['🪖 Choose the right size','✅ Fasten the chin strap','👨‍🏫 Ask an adult to check the fit','🎒 Carry it instead of wearing it','❌ Leave the strap loose'],answer:[0,1,2],tip:'Ask a trusted adult to help check that your helmet fits.'},
         'r_signs:1':{icon:'🚦',title:'Traffic Light Game',prompt:'Choose the safer action.',mode:'sequence',rounds:[{q:'A red pedestrian signal means…',choices:['🛑 Wait','🏃 Run into traffic','🙈 Close your eyes'],answer:0,tip:'Wait in a safe place.'},{q:'A green pedestrian signal appears. What now?',choices:['👀 Check traffic before crossing','📱 Look at your phone','🏃 Run without looking'],answer:0,tip:'Still check for turning vehicles before crossing.'},{q:'Where is safer to wait?',choices:['🚶 Back from the road edge','🚗 In the traffic lane','🛵 Behind a moving vehicle'],answer:0,tip:'Wait back from the edge.'}]},
         'r_signs:2':{icon:'🛑',title:'Traffic Signal Sort',prompt:'Choose the safe actions.',mode:'collect',tiles:['🛑 Wait at a red signal','👀 Check traffic at a green signal','🚸 Look for a crossing','🙈 Cross with eyes closed','📱 Text while crossing'],answer:[0,1,2],tip:'Signals help, but always check the road.'},
-        'r_signs:3':{icon:'🚸',title:'Roadside Challenge',prompt:'Help KIRI make careful choices.',mode:'sequence',rounds:[{q:'A ball rolls onto the road. What should you do?',choices:['✋ Stop and ask an adult for help','🏃 Run after it','🙈 Ignore traffic'],answer:0,tip:'Never run into traffic after an object.'},{q:'A car blocks your view at the crossing. What is safest?',choices:['👨‍🏫 Ask an adult for help','🏃 Dash out','📱 Keep looking at a phone'],answer:0,tip:'A clear view is important. Ask for help.'},{q:'A light changes while you cross. What should you do?',choices:['🚶 Keep moving to a safe side','🛑 Stop in the road','↩️ Run back suddenly'],answer:0,tip:'Keep moving to a safe place and watch for traffic.'}]},
-        'h_sun:1':{icon:'☀️',title:'Dress KIRI for the Sun',prompt:'Choose three things that help protect KIRI.',mode:'collect',tiles:['👒 A wide-brimmed hat','🧴 Sunscreen','🌳 Shade','🍬 Sweets','🧸 A toy'],answer:[0,1,2],tip:'Wear a hat, use sunscreen and play in the shade.'},
-        'h_sun:2':{icon:'🧴',title:'Sun Safety Detective',prompt:'Help KIRI get ready to play outside.',mode:'sequence',rounds:[{q:'Which hat protects your face, ears and neck?',choices:['👒 A wide-brimmed hat','🎩 A paper crown','🙈 No hat'],answer:0,tip:'A wide-brimmed hat provides more cover.'},{q:'What can protect uncovered skin?',choices:['🧴 Broad-spectrum sunscreen','🧸 A toy','💧 A drink alone'],answer:0,tip:'Use sunscreen on skin not covered by clothing.'},{q:'Where can KIRI take a break outside?',choices:['🌳 In the shade','☀️ In direct sun all day','🚗 On the road'],answer:0,tip:'Take breaks in the shade.'}]},
-        'h_sun:3':{icon:'🌤️',title:'Plan a Sun-Safe Day',prompt:'Choose ways to protect KIRI outside.',mode:'collect',tiles:['👒 Wide-brimmed hat','👕 Clothing that covers skin','🧴 Broad-spectrum sunscreen','🌳 Take shade breaks','☀️ Stay in direct sun all day'],answer:[0,1,2,3],tip:'Use shade, clothing, a hat and sunscreen together.'}
+        'r_signs:3':{icon:'🚸',title:'Roadside Challenge',prompt:'Help HALO make careful choices.',mode:'sequence',rounds:[{q:'A ball rolls onto the road. What should you do?',choices:['✋ Stop and ask an adult for help','🏃 Run after it','🙈 Ignore traffic'],answer:0,tip:'Never run into traffic after an object.'},{q:'A car blocks your view at the crossing. What is safest?',choices:['👨‍🏫 Ask an adult for help','🏃 Dash out','📱 Keep looking at a phone'],answer:0,tip:'A clear view is important. Ask for help.'},{q:'A light changes while you cross. What should you do?',choices:['🚶 Keep moving to a safe side','🛑 Stop in the road','↩️ Run back suddenly'],answer:0,tip:'Keep moving to a safe place and watch for traffic.'}]},
+        'h_sun:1':{icon:'☀️',title:'Dress HALO for the Sun',prompt:'Choose three things that help protect HALO.',mode:'collect',tiles:['👒 A wide-brimmed hat','🧴 Sunscreen','🌳 Shade','🍬 Sweets','🧸 A toy'],answer:[0,1,2],tip:'Wear a hat, use sunscreen and play in the shade.'},
+        'h_sun:2':{icon:'🧴',title:'Sun Safety Detective',prompt:'Help HALO get ready to play outside.',mode:'sequence',rounds:[{q:'Which hat protects your face, ears and neck?',choices:['👒 A wide-brimmed hat','🎩 A paper crown','🙈 No hat'],answer:0,tip:'A wide-brimmed hat provides more cover.'},{q:'What can protect uncovered skin?',choices:['🧴 Broad-spectrum sunscreen','🧸 A toy','💧 A drink alone'],answer:0,tip:'Use sunscreen on skin not covered by clothing.'},{q:'Where can HALO take a break outside?',choices:['🌳 In the shade','☀️ In direct sun all day','🚗 On the road'],answer:0,tip:'Take breaks in the shade.'}]},
+        'h_sun:3':{icon:'🌤️',title:'Plan a Sun-Safe Day',prompt:'Choose ways to protect HALO outside.',mode:'collect',tiles:['👒 Wide-brimmed hat','👕 Clothing that covers skin','🧴 Broad-spectrum sunscreen','🌳 Take shade breaks','☀️ Stay in direct sun all day'],answer:[0,1,2,3],tip:'Use shade, clothing, a hat and sunscreen together.'}
       });
 
       let freshState=null;
@@ -5174,17 +5512,17 @@
       let crossingGame = {started:false,finished:false,score:0,row:4,col:3,timer:null,message:''};
       function stopCrossingTimer(){if(crossingGame.timer!==null){clearInterval(crossingGame.timer);crossingGame.timer=null;}}
       function resetCrossingGame(){stopCrossingTimer();crossingGame={started:false,finished:false,score:0,row:4,col:3,timer:null,message:'',lanes:[[0,4],[2,5],[1,5]],ticks:0};}
-      function startCrossingGame(){resetCrossingGame();crossingGame.started=true;crossingGame.message='Use the arrows to help KIRI reach the other side.';crossingGame.timer=setInterval(crossingTick,550);renderActiveStage();}
+      function startCrossingGame(){resetCrossingGame();crossingGame.started=true;crossingGame.message='Use the arrows to help HALO reach the other side.';crossingGame.timer=setInterval(crossingTick,550);renderActiveStage();}
       function crossingCollision(){if(crossingGame.row>=1&&crossingGame.row<=3&&crossingGame.lanes[crossingGame.row-1].includes(crossingGame.col)){crossingGame.row=4;crossingGame.col=3;crossingGame.message='Try again! Watch the moving cars.';playSound('boing');return true;}return false;}
       function crossingTick(){if(!crossingGame.started||crossingGame.finished||state.activeSection!=='road'||state.activeModule!=='r_cross'||normalizeLvl(state.currentLevel)!==3){stopCrossingTimer();return;}crossingGame.ticks++;crossingGame.lanes=crossingGame.lanes.map((lane,i)=>lane.map(c=>(c+(i===1?-1:1)+7)%7));crossingCollision();renderActiveStage();}
-      function moveCrossing(dr,dc){if(!crossingGame.started||crossingGame.finished)return;crossingGame.row=Math.max(0,Math.min(4,crossingGame.row+dr));crossingGame.col=Math.max(0,Math.min(6,crossingGame.col+dc));if(crossingCollision()){renderActiveStage();return;}if(crossingGame.row===0){crossingGame.score++;playSound('pop');if(crossingGame.score>=3){crossingGame.finished=true;stopCrossingTimer();crossingGame.message='You helped KIRI across three times!';completeIsland('r_cross');}else{crossingGame.row=4;crossingGame.col=3;crossingGame.message='Great crossing! Go again.';}}renderActiveStage();}
-      function renderCrossingGame(stage){const g=crossingGame;let rows='';for(let row=0;row<5;row++){rows+=`<div class="cross-row ${row===0||row===4?'cross-path':'cross-road'}">`;for(let col=0;col<7;col++){const isPlayer=g.row===row&&g.col===col,car=row>=1&&row<=3&&g.lanes?.[row-1]?.includes(col);rows+=`<div class="cross-cell">${isPlayer?'<span class="cross-player" aria-label="KIRI">🐯</span>':car?`<span class="cross-car" aria-label="Car">${row===2?'🚙':'🚗'}</span>`:''}</div>`;}rows+='</div>';}
-        stage.innerHTML=`<div class="cross-shell"><div class="cross-top"><button class="cross-back" type="button" onclick="goHome()">← All activities</button><span class="cross-badge">⭐ ${g.score} / 3</span></div><div class="cross-intro"><div class="cross-kicker">🚦 ROAD SAFETY · LEVEL 3</div><h2>Crossing Adventure</h2><p>Help KIRI cross the road three times. Watch for moving cars!</p></div><div class="cross-board" aria-label="Game board with roads, cars and KIRI">${rows}</div><p class="cross-message" role="status">${g.finished?'🎉 '+g.message:g.started?g.message:'Ready to play?'}</p>${!g.started||g.finished?`<div class="cross-actions"><button type="button" class="cross-play" onclick="startCrossingGame()">${g.finished?'Play again ↻':'Start game →'}</button>${g.finished?'<button type="button" class="cross-secondary" onclick="goToNextIsland(\'r_cross\')">Next activity →</button>':''}</div>`:`<div class="cross-controls" aria-label="Game controls"><button type="button" class="cross-up" onclick="moveCrossing(-1,0)" aria-label="Move up">↑</button><button type="button" onclick="moveCrossing(0,-1)" aria-label="Move left">←</button><button type="button" onclick="moveCrossing(1,0)" aria-label="Move down">↓</button><button type="button" onclick="moveCrossing(0,1)" aria-label="Move right">→</button></div><p class="cross-keyhint">Tap the arrows or use your keyboard.</p>`}<div class="cross-reminder">In real life: stop, look both ways and listen. Use a safe crossing and ask an adult for help when needed.</div></div>`;
+      function moveCrossing(dr,dc){if(!crossingGame.started||crossingGame.finished)return;crossingGame.row=Math.max(0,Math.min(4,crossingGame.row+dr));crossingGame.col=Math.max(0,Math.min(6,crossingGame.col+dc));if(crossingCollision()){renderActiveStage();return;}if(crossingGame.row===0){crossingGame.score++;playSound('pop');if(crossingGame.score>=3){crossingGame.finished=true;stopCrossingTimer();crossingGame.message='You helped HALO across three times!';completeIsland('r_cross');}else{crossingGame.row=4;crossingGame.col=3;crossingGame.message='Great crossing! Go again.';}}renderActiveStage();}
+      function renderCrossingGame(stage){const g=crossingGame;let rows='';for(let row=0;row<5;row++){rows+=`<div class="cross-row ${row===0||row===4?'cross-path':'cross-road'}">`;for(let col=0;col<7;col++){const isPlayer=g.row===row&&g.col===col,car=row>=1&&row<=3&&g.lanes?.[row-1]?.includes(col);rows+=`<div class="cross-cell">${isPlayer?'<span class="cross-player" aria-label="HALO">🐯</span>':car?`<span class="cross-car" aria-label="Car">${row===2?'🚙':'🚗'}</span>`:''}</div>`;}rows+='</div>';}
+        stage.innerHTML=`<div class="cross-shell"><div class="cross-top"><button class="cross-back" type="button" onclick="goHome()">← All activities</button><span class="cross-badge">⭐ ${g.score} / 3</span></div><div class="cross-intro"><div class="cross-kicker">🚦 ROAD SAFETY · LEVEL 3</div><h2>Crossing Adventure</h2><p>Help HALO cross the road three times. Watch for moving cars!</p></div><div class="cross-board" aria-label="Game board with roads, cars and HALO">${rows}</div><p class="cross-message" role="status">${g.finished?'🎉 '+g.message:g.started?g.message:'Ready to play?'}</p>${!g.started||g.finished?`<div class="cross-actions"><button type="button" class="cross-play" onclick="startCrossingGame()">${g.finished?'Play again ↻':'Start game →'}</button>${g.finished?'<button type="button" class="cross-secondary" onclick="goToNextIsland(\'r_cross\')">Next activity →</button>':''}</div>`:`<div class="cross-controls" aria-label="Game controls"><button type="button" class="cross-up" onclick="moveCrossing(-1,0)" aria-label="Move up">↑</button><button type="button" onclick="moveCrossing(0,-1)" aria-label="Move left">←</button><button type="button" onclick="moveCrossing(1,0)" aria-label="Move down">↓</button><button type="button" onclick="moveCrossing(0,1)" aria-label="Move right">→</button></div><p class="cross-keyhint">Tap the arrows or use your keyboard.</p>`}<div class="cross-reminder">In real life: stop, look both ways and listen. Use a safe crossing and ask an adult for help when needed.</div></div>`;
       }
       document.addEventListener('keydown',e=>{if(state.activeSection!=='road'||state.activeModule!=='r_cross'||normalizeLvl(state.currentLevel)!==3||!crossingGame.started||crossingGame.finished)return;const menu=document.getElementById('module-menu-panel'),wheel=document.getElementById('wheel-modal');if((menu&&!menu.hidden)||(wheel&&!wheel.hidden)||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const moves={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};if(moves[e.key]){e.preventDefault();moveCrossing(...moves[e.key]);}});
       Object.assign(window,{startCrossingGame,moveCrossing});
 
-      setKiriMessage(KIRI_ENCOURAGEMENTS[0].main, KIRI_ENCOURAGEMENTS[0].sub, false);
+      setKiriMessage(HALO_ENCOURAGEMENTS[0].main, HALO_ENCOURAGEMENTS[0].sub, false);
       updateHeaderUI();
     })();
   
